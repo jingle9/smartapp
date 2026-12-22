@@ -5,12 +5,12 @@ An adult-first patient-facing SMART on FHIR educational prototype built from the
 ## Launch
 
 1. Open https://jingle9.github.io/smartapp/ and select **Sign in with a demo patient** (or open https://jingle9.github.io/smartapp/launch.html).
-2. The login picker is restricted to Morgan AllergyDemo, our fictional adult with seven allergy records (two medication, two food, three environment). The current patient ID is discovered from its unique test identifier so it can change after restoration. Sandbox contents can change. A child demo is not yet included.
+2. The login picker is restricted to Morgan Bennett, our fictional adult with seven allergy records (two medication, two food, three environment). The current patient ID is discovered from its unique test identifier so it can change after restoration. Sandbox contents can change. A child demo is not yet included.
 3. Review the allergy cards. Dates display only the recorded date portion, without modifying the original data.
 4. Review the recorded allergens, status and available reactions, and select **Create health link** if you want to test sharing.
 5. Sign out before changing patients. Use only synthetic data.
 
-GitHub Pages serves these root files directly, with no build step. Keep Pages configured for the main branch / (root). Health check: https://jingle9.github.io/smartapp/health.html.
+The sender and receiver share passport.css, passport-icon.svg and allergy-ui.js. GitHub Pages serves these root files directly, with no build step. Keep Pages configured for the main branch / (root). Health check: https://jingle9.github.io/smartapp/health.html.
 
 ## SMART configuration and data flow
 
@@ -31,7 +31,7 @@ The sandbox can periodically reset. If Morgan is missing, the launch page explai
 
 ## Sharing and privacy
 
-The share button is restricted to the SMART Health IT test environment. It builds an allergy-only FHIR document Bundle, omitting entries marked entered-in-error, with Patient demographics, Composition and AllergyIntolerance entries. The original allergy category values are preserved in the shared document and may be inaccurate in the sandbox. It is not a complete International Patient Summary or a claim of validated IPS conformance. On an explicit share click, JOSE encrypts the document (JWE A256GCM), uploads encrypted data to the starter app's public demo API (api.vaxx.link), and creates a SMART Health Link whose QR code includes the decryption key. Anyone who receives the link can access the shared data. Never use real patient data or put health links, access tokens, or passwords in this public repository. The interactive app does not create or update FHIR resources on the sandbox. Sign out clears the browser's local SMART session; it does not revoke an already issued health link.
+The share button is restricted to the SMART Health IT test environment. It builds an allergy-only FHIR document Bundle, omitting entries marked entered-in-error, with Patient demographics, Composition and AllergyIntolerance entries. The original allergy category values are preserved in the shared document and may be inaccurate in the sandbox. It is not a complete International Patient Summary or a claim of validated IPS conformance. On an explicit share click, JOSE encrypts the document (JWE A256GCM), uploads encrypted data to the starter app's public demo API (api.vaxx.link), and creates a SMART Health Link whose QR code includes the decryption key. The QR opens our read-only shared.html viewer. The viewer decodes the SHL payload, requests its manifest, downloads the encrypted file and decrypts it locally with browser Web Crypto. It never sends the key to the host. It reuses the category cards and displays original recorded symptoms, reaction severity, dates, verification and criticality. The receiver supports this app's single-file, unflagged demo links only; it is not a general-purpose SHL viewer. Previously generated QR codes still point to the original external viewer; generate a new QR code to use the new page. Anyone who receives the link can access the shared data. Never use real patient data or put health links, access tokens, or passwords in this public repository. The interactive app does not create or update FHIR resources on the sandbox. Sign out clears the browser's local SMART session; it does not revoke an already issued health link.
 
 ## Contributions
 
