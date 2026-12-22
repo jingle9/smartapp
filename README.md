@@ -1,31 +1,34 @@
-# SMART Patient App
+# My Allergy Passport
 
-A patient-facing SMART on FHIR app for GitHub Pages. The patient signs in against the SMART Health IT R4 sandbox. The app builds an International Patient Summary from that record and can create a SMART Health Link for it.
+An adult-first patient-facing SMART on FHIR educational prototype built from the starter app. It reads the signed-in patient's identity and recorded allergies and intolerances, displays category filters and reaction history, and can generate a SMART Health Link for synthetic test data. It does not diagnose allergies or predict reaction severity.
 
-## Files
+## Launch
 
-| File | Purpose |
-| --- | --- |
-| `index.html` | App home and OAuth redirect target. Shows an International Patient Summary and can create a SMART Health Link. |
-| `launch.html` | Patient standalone launch. Calls `FHIR.oauth2.authorize()`. |
-| `health.html` | Static hosting smoke check. |
-| `.nojekyll` | Serves the files as-is on GitHub Pages. |
-| `README.md` | Publishing instructions and how to sign in. |
+1. Open https://jingle9.github.io/smartapp/ and select **Sign in** (or open https://jingle9.github.io/smartapp/launch.html).
+2. Select a synthetic patient in the SMART Health IT R4 sandbox and authorize the app.
+3. Review the allergy cards. For a rich adult example, search for Charita Adams; Regina Falange is another example.
+4. Select a category, check each reaction and status, and select **Create health link** if you want to test sharing.
+5. Sign out before changing patients. Use only synthetic data.
 
-## Publish and verify
+GitHub Pages serves these root files directly, with no build step. Keep Pages configured for the main branch / (root). Health check: https://jingle9.github.io/smartapp/health.html.
 
-1. Put these files, including `.nojekyll`, at the root of a GitHub project repository and push them to `main`.
-2. In **Settings → Pages → Build and deployment**, select **Deploy from a branch**, then **main** and **/(root)**. Save.
-3. After deployment, open `launch.html` and sign in as a patient. The app opens `index.html` and shows the summary sections. **Create health link** encrypts the summary, hosts it on the public [SHL demo API](https://api.vaxx.link), and shows a QR code you can scan right away.
+## SMART configuration and data flow
 
-| Page | Default GitHub Pages URL |
-| --- | --- |
-| App, after sign-in | `https://<owner>.github.io/<repo>/` |
-| Health check | `https://<owner>.github.io/<repo>/health.html` |
-| Patient sign-in | `https://<owner>.github.io/<repo>/launch.html` |
+- Patient standalone launch; R4 SMART Health IT sandbox, issuer constructed in launch.html.
+- Public client ID: my_web_app; no client secret; redirect URI: index.html.
+- Requested scope: `launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read`.
+- `FHIR.oauth2.authorize()` starts authorization, then `FHIR.oauth2.ready()` resolves to an authorized client. The patient context determines the patient ID.
+- `client.patient.read()` obtains Patient. `client.request("AllergyIntolerance?patient=" + encodeURIComponent(id) + "&_count=100", {pageLimit:0, flat:true})` retrieves all allergy search pages as an array. No other FHIR resources are retrieved or written.
+- AllergyIntolerance.patient references Patient. The recorded category, code, clinicalStatus, verificationStatus, criticality, recordedDate, and every reaction's manifestation, severity, onset and substance drive the cards. Category is not inferred from the substance name. Icons are illustrative and unknown substances have a generic icon.
+- Missing fields are labeled Not recorded. An empty search is not a declaration of no allergies. Historical, negative, refuted and entered-in-error data are separated from active records; conflicting negative statements remain visible. Clinical status and criticality are reported, not calculated. Sandbox category values may be inaccurate.
+- There is no caregiver proxy authorization. Pediatric use is outside this adult-first release's scope.
 
-These URLs assume a project site with the default domain. A repository named `<owner>.github.io` publishes at `https://<owner>.github.io/`, with the file paths directly under that root. [GitHub Pages setup](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+## Sharing and privacy
 
-## Patient sign-in
+The share button is restricted to the SMART Health IT test environment. It builds an allergy-only FHIR document Bundle, omitting entries marked entered-in-error, with Patient demographics, Composition and AllergyIntolerance entries. It is not a complete International Patient Summary or a claim of validated IPS conformance. On an explicit share click, JOSE encrypts the document (JWE A256GCM), uploads encrypted data to the starter app's public demo API (api.vaxx.link), and creates a SMART Health Link whose QR code includes the decryption key. Anyone who receives the link can access the shared data. Never use real patient data or put health links, access tokens, or passwords in this public repository. No FHIR resources are created/updated on the sandbox. Sign out clears the browser's local SMART session; it does not revoke an already issued health link.
 
-`launch.html` starts a standalone launch at the [SMART Health IT R4 sandbox](https://launch.smarthealthit.org/). The scope includes `patient/Patient.read` plus the summary resources (AllergyIntolerance, Condition, MedicationRequest, Immunization, Observation). The sandbox does not implement `Patient/$summary`, so `index.html` assembles the [International Patient Summary](https://hl7.org/fhir/uv/ips/) in the browser. **Create health link** encrypts that document and hosts it on the public [SHL demo API](https://api.vaxx.link), then builds a [SMART Health Link](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html) you can scan in the [viewer](https://viewer.tcpdev.org/). [HL7 SMART App Launch](https://hl7.org/fhir/smart-app-launch/app-launch.html)
+## Contributions
+
+Compared with the starter app: new adult allergy passport UI, category filtering, local pictograms, explicit status and reaction history, missing-data and error handling, patient-scoped paginated search, narrowed scope, and allergy-only sharing. The original standalone OAuth flow, static hosting, and SMART Health Link mechanism are retained.
+
+References: [FHIR R4 AllergyIntolerance](https://hl7.org/fhir/R4/allergyintolerance.html), [SMART App Launch](https://hl7.org/fhir/smart-app-launch/), [SMART Health Links](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html).
