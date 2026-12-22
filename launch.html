@@ -10,41 +10,47 @@
   <main>
     <h1>Starting patient sign-in…</h1>
     <p>You are leaving this page for the SMART sandbox. Sign in there as the patient, then the sandbox sends you back here.</p>
-    <p id="error"></p>
+    <p id="error" role="alert"></p>
+    <p><a href="./">Return to My Allergy Passport</a></p>
   </main>
   <script>
-    // Patient standalone against the SMART Health IT R4 sandbox.
-    // The sandbox reads the "/sim/..." segment and shows a patient login
-    // because the launch type is patient-standalone (the 3 below).
-    // Limit the sandbox login picker to verified synthetic demo patients.
-    // The authorized client still determines which patient data can be read.
-    var demoPatientIds = [
-      "76d2fa2d-66a6-4823-8dab-52cd70822844", // Reyna Ziemann: adult, 10 allergy records
-      "8a6f7e61-55dc-4dc3-bf12-b3531b690b05" // Versie Botsford: child, 10 allergy records
-    ];
-    var launchOptions = [
-      3, demoPatientIds.join(","), "", "AUTO",
-      0, 0, 0,
-      "", "", "", "", "", "", "",
-      0, 1, ""
-    ];
-
-    var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/"
-      + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
-      + "/fhir";
-
-    // authorize() redirects the browser. Code after it does not run
-    // unless the sandbox cannot be reached.
-    FHIR.oauth2.authorize({
-      // Public client. The sandbox does not require a registered secret.
-      clientId: "my_web_app",
-      // launch/patient asks the sandbox to pick the patient during sign-in.
-      scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read",
-      // Must be this app's index.html. fhir-client turns the relative URL
-      // into the full GitHub Pages URL before sending it.
-      redirectUri: "index.html",
-      iss: sandboxIss
-    }).catch(function (error) {
+    // Resolve the current server ID of our fictional adult using its stable identifier.
+    // This public sandbox lookup requests only IDs, not clinical records.
+    // All patient demographics and allergies are read only after SMART authorization.
+    async function startSignIn() {
+      var system = "https://jingle9.github.io/smartapp/test-fixtures";
+      var value = "allergy-passport-demo-adult-v1";
+      var query = new URLSearchParams({
+        identifier: system + "|" + value,
+        _elements: "id,identifier",
+        _count: "2"
+      });
+      var response = await fetch("https://r4.smarthealthit.org/Patient?" + query.toString(), {
+        headers: {Accept: "application/fhir+json"},
+        cache: "no-store"
+      });
+      if (!response.ok) throw new Error("The sandbox lookup failed. Please try again.");
+      var bundle = await response.json();
+      var matches = (bundle.entry || []).map(function (entry) { return entry.resource; }).filter(function (patient) {
+        return patient && patient.resourceType === "Patient" && patient.id
+          && (patient.identifier || []).some(function (id) { return id.system === system && id.value === value; });
+      });
+      if (matches.length !== 1 || (typeof bundle.total === "number" && bundle.total !== 1)) {
+        throw new Error("Our synthetic demo patient is not uniquely available. The sandbox may have reset. Restore the demo data and try again.");
+      }
+      var launchOptions = [3, matches[0].id, "", "AUTO", 0, 0, 0, "", "", "", "", "", "", 0, 1, ""];
+      var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/"
+        + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
+        + "/fhir";
+      // SMART authorization still chooses the authorized patient context.
+      return FHIR.oauth2.authorize({
+        clientId: "my_web_app",
+        scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read",
+        redirectUri: "index.html",
+        iss: sandboxIss
+      });
+    }
+    startSignIn().catch(function (error) {
       document.querySelector("h1").textContent = "Could not start sign-in";
       document.getElementById("error").textContent = error.message || String(error);
     });
