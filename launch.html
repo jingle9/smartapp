@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Choose a demo patient | My Allergy Passport</title>
+  <title>Sign in | My Allergy Passport</title>
   <link rel="icon" href="passport-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="passport.css">
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
@@ -12,18 +12,10 @@
   <header><div class="top"><a class="brand" href="./"><img src="passport-icon.svg" alt=""><span>My Allergy Passport</span></a></div></header>
   <main>
     <section class="panel" aria-labelledby="heading">
-      <h1 id="heading">Choose a demo patient</h1>
-      <p class="sub" id="selection-description">Choose a fictional patient to view their allergy records.</p>
-      <form id="demo-sign-in" style="display:grid;gap:12px;max-width:420px;margin:24px 0;">
-        <label for="demo-patient" style="font-weight:650;">Patient</label>
-        <select id="demo-patient" name="patient" required style="width:100%;min-height:48px;padding:10px 14px;border:1px solid #9db4ba;border-radius:10px;background:#fff;color:#183642;font:inherit;">
-          <option value="allergy-passport-demo-adult-v1">Morgan Bennett (Adult)</option>
-          <option value="allergy-passport-demo-child-v1">Ethan Parker (Child)</option>
-        </select>
-        <button class="primary" type="submit" id="sign-in">Continue to SMART Login</button>
-      </form>
-      <p id="status" role="status"></p>
+      <h1 id="heading">Starting SMART sign-in…</h1>
+      <p id="status" role="status">Preparing demo data…</p>
       <p id="error" class="error" role="alert" hidden></p>
+      <button type="button" class="primary" id="retry" hidden>Try again</button>
       <p class="small">Synthetic educational records only.</p>
       <p><a href="./">Return to My Allergy Passport</a></p>
     </section>
@@ -137,10 +129,18 @@
       return result.patientId;
     }
 
-    async function startSignIn(value) {
-      var patientId = await prepareDemoPatient(value);
+    async function startSignIn() {
+      // Prepare both fixtures first; SMART's patient login presents the two IDs.
+      var patientIds = [];
+      for (var value of Object.keys(fixtures)) {
+        patientIds.push(await prepareDemoPatient(value));
+      }
+      if (patientIds.length !== 2 || new Set(patientIds).size !== 2
+          || patientIds.some(function (id) { return typeof id !== "string" || !/^[A-Za-z0-9.-]{1,64}$/.test(id); })) {
+        throw new Error("The two demo patients could not be uniquely identified.");
+      }
       document.getElementById("status").textContent = "Starting SMART sign-in…";
-      var launchOptions = [3, patientId, "", "AUTO", 0, 0, 0, "", "", "", "", "", "", 0, 1, ""];
+      var launchOptions = [3, patientIds.join(","), "", "AUTO", 0, 0, 0, "", "", "", "", "", "", 0, 1, ""];
       var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/"
         + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
         + "/fhir";
@@ -152,44 +152,27 @@
         iss: sandboxIss
       });
     }
-    var patientSelect = document.getElementById("demo-patient");
-    var signInButton = document.getElementById("sign-in");
-    async function choosePatient(value) {
-      patientSelect.disabled = true;
-      signInButton.disabled = true;
+    var retry = document.getElementById("retry");
+    var busy = false;
+    async function launch() {
+      if (busy) return;
+      busy = true;
+      retry.hidden = true;
       document.getElementById("error").hidden = true;
-      document.getElementById("status").textContent = "Checking synthetic demo data…";
+      document.getElementById("heading").textContent = "Starting SMART sign-in…";
       try {
-        await startSignIn(value);
+        await startSignIn();
       } catch (error) {
         document.getElementById("status").textContent = "";
+        document.getElementById("heading").textContent = "Could not start sign-in";
         document.getElementById("error").textContent = error.message || String(error);
         document.getElementById("error").hidden = false;
-        patientSelect.disabled = false;
-        signInButton.disabled = false;
-        selectionForm.hidden = false;
-        heading.textContent = "Choose a demo patient";
-        selectionDescription.hidden = false;
+        retry.hidden = false;
+        busy = false;
       }
     }
-    var selectionForm = document.getElementById("demo-sign-in");
-    var heading = document.getElementById("heading");
-    var selectionDescription = document.getElementById("selection-description");
-    document.getElementById("demo-sign-in").addEventListener("submit", function (event) {
-      event.preventDefault();
-      if (!signInButton.disabled) choosePatient(patientSelect.value);
-    });
-    // The home page provides two explicit patient choices; accept only those fixed aliases.
-    var demo = new URLSearchParams(location.search).get("demo");
-    var requestedFixture = demo === "adult" ? "allergy-passport-demo-adult-v1"
-      : demo === "child" ? "allergy-passport-demo-child-v1" : null;
-    if (requestedFixture) {
-      patientSelect.value = requestedFixture;
-      selectionForm.hidden = true;
-      heading.textContent = "Preparing SMART sign-in";
-      selectionDescription.hidden = true;
-      choosePatient(requestedFixture);
-    }
+    retry.addEventListener("click", launch);
+    launch();
   </script>
 </body>
 </html>
