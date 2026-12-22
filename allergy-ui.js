@@ -88,7 +88,7 @@ function formatRecordDate(value) {
   return date ? date[0] : "Not recorded";
 }
 // Display the allergy status and every reaction with its own severity and date.
-function renderCard(item) {
+function renderCard(item, showCriticality) {
   var card = element("article",null,"allergy");
   var head = element("div",null,"card-head");
   var icon = element("span",pictureFor(item),"picture");
@@ -109,7 +109,8 @@ function renderCard(item) {
   if (item.type && item.type !== "allergy") pills.append(element("span",words(item.type),"pill"));
   card.append(pills);
   var details = element("dl",null,"details");
-  details.append(element("dt","Recorded criticality"),element("dd",item.criticality ? words(item.criticality) : "Not recorded"));
+  // The shared health-link view retains risk information; the patient view is simpler.
+  if (showCriticality) details.append(element("dt","Recorded criticality"),element("dd",item.criticality ? words(item.criticality) : "Not recorded"));
   details.append(element("dt","Record date"),element("dd",formatRecordDate(item.recordedDate)));
   if (details.childElementCount) card.append(details);
   var section = element("div",null,"reaction");
@@ -158,7 +159,7 @@ function categoryKey(item) {
   return valid.length === 1 ? valid[0] : "multiple";
 }
 // Group active records by category, keeping historical or invalid records separate.
-function renderRecords() {
+function renderRecords(showCriticality) {
   var list = summary.allergies;
   var holder = byId("cards");
   var bar = byId("category-bar");
@@ -182,7 +183,7 @@ function renderRecords() {
     button.setAttribute("aria-pressed",String(selectedCategory === category.key));
     button.addEventListener("click",function () {
       selectedCategory = category.key;
-      renderRecords();
+      renderRecords(showCriticality);
       Array.from(bar.children).find(function (b) {
         return b.getAttribute("aria-pressed") === "true";
       }).focus();
@@ -209,7 +210,7 @@ function renderRecords() {
       };
       return weight(a)-weight(b) || allergenName(a).localeCompare(allergenName(b));
     });
-    active.forEach(function (item) { grid.append(renderCard(item)); });
+    active.forEach(function (item) { grid.append(renderCard(item, showCriticality)); });
     section.append(grid);
     holder.append(section);
   });
@@ -218,7 +219,7 @@ function renderRecords() {
     var section = element("section",null,"group");
     section.append(element("h3","Historical, negative or other records","category-heading"));
     var grid = element("div",null,"cards");
-    other.forEach(function (item) { grid.append(renderCard(item)); });
+    other.forEach(function (item) { grid.append(renderCard(item, showCriticality)); });
     section.append(grid);
     holder.append(section);
   }
