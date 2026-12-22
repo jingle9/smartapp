@@ -4,9 +4,9 @@ An adult-first patient-facing SMART on FHIR educational prototype built from the
 
 ## Launch
 
-1. Open https://jingle9.github.io/smartapp/ and select **Sign in** (or open https://jingle9.github.io/smartapp/launch.html).
-2. Select a synthetic patient in the SMART Health IT R4 sandbox and authorize the app.
-3. Review the allergy cards. For a rich adult example, search for Charita Adams; Regina Falange is another example.
+1. Open https://jingle9.github.io/smartapp/ and select **Sign in with a demo patient** (or open https://jingle9.github.io/smartapp/launch.html).
+2. The default login picker offers Charita Adams (adult) and Hernán Heredia (child). Select either synthetic patient and authorize the app. The child record uses the same display, not caregiver proxy access.
+3. Review the allergy cards. To test other patients or an empty record, select **Browse all sandbox patients** or open https://jingle9.github.io/smartapp/launch.html?patients=all.
 4. Select a category, check each reaction and status, and select **Create health link** if you want to test sharing.
 5. Sign out before changing patients. Use only synthetic data.
 
