@@ -26,7 +26,7 @@ button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,a:focus-visi
 </style></head>
 <body><header><div class="top"><span>My Allergy Passport</span><a href="./" id="sign-out" hidden>Sign out</a></div></header>
 <main>
-<section id="signed-out" class="panel" hidden><h1>Your allergy information, in one place.</h1><p class="sub">View your recorded allergies and past reactions, and share your record with a healthcare professional.</p><div class="actions"><a class="button primary" href="./launch.html">Sign in with a demo patient</a><a class="button" href="./launch.html?patients=all">Browse all sandbox patients</a><a class="button" href="./health.html">Health check</a></div><p class="small">Educational demonstration with synthetic SMART Health IT sandbox data only.</p></section>
+<section id="signed-out" class="panel" hidden><h1>Your allergy information, in one place.</h1><p class="sub">View your recorded allergies and past reactions, and share your record with a healthcare professional.</p><div class="actions"><a class="button primary" href="./launch.html">Sign in with a demo patient</a><a class="button" href="./health.html">Health check</a></div><p class="small">Educational demonstration with synthetic SMART Health IT sandbox data only.</p></section>
 <p id="loading" role="status">Loading your allergy passport…</p><p id="error" class="error" role="alert" hidden></p>
 <section id="record" hidden>
 <div class="panel hero"><div><p class="small">Patient information</p><h1 id="name"></h1><div id="identity" class="identity"></div></div><span class="pill">Sandbox test record</span></div>
@@ -136,6 +136,12 @@ function formatAge(birthDate) {
   if (today.getMonth()+1 < parts[1] || (today.getMonth()+1 === parts[1] && today.getDate() < parts[2])) age--;
   return age >= 0 ? age + " years" : "Age not recorded";
 }
+// Show the date portion of a FHIR date or dateTime; keep the original value for sharing.
+function formatRecordDate(value) {
+  if (typeof value !== "string") return "Not recorded";
+  var date = value.match(/^\d{4}(?:-\d{2}(?:-\d{2})?)?(?=T|$)/);
+  return date ? date[0] : "Not recorded";
+}
 // Display the allergy status and every reaction with its own severity and date.
 function renderCard(item) {
   var keys = recordCategories(item);
@@ -159,7 +165,7 @@ function renderCard(item) {
   card.append(pills);
   var details = element("dl",null,"details");
   details.append(element("dt","Recorded criticality"),element("dd",words(item.criticality)),
-    element("dt","Record date"),element("dd",item.recordedDate||"Not recorded"));
+    element("dt","Record date"),element("dd",formatRecordDate(item.recordedDate)));
   card.append(details);
   var section = element("div",null,"reaction");
   section.append(element("h4","Previous reactions"));
@@ -171,7 +177,7 @@ function renderCard(item) {
     var manifestations = (r.manifestation || []).map(codeText).filter(Boolean);
     row.append(element("strong",manifestations.join("; ") || "Reaction not recorded"),
       element("span",r.severity ? words(r.severity) : "Severity not recorded","pill "+(["severe","moderate"].includes(r.severity)?r.severity:"")));
-    event.append(row,element("p","Reaction date: "+(r.onset||"Not recorded"),"small"));
+    event.append(row,element("p","Reaction date: "+formatRecordDate(r.onset),"small"));
     if (r.substance) event.append(element("p","Reaction substance: "+(codeText(r.substance)||"Not recorded"),"small"));
     section.append(event);
   });
