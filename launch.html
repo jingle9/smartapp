@@ -13,7 +13,7 @@
   <main>
     <section class="panel" aria-labelledby="heading">
       <h1 id="heading">Choose a demo patient</h1>
-      <p class="sub">Sign in through the SMART sandbox to view one fictional patient's allergy records.</p>
+      <p class="sub">Choose a fictional patient. The app checks and restores missing demo data before SMART sign-in.</p>
       <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));">
         <article class="allergy"><h2>Morgan Bennett</h2><p class="sub">Adult · 7 test allergy records</p><button class="primary" type="button" id="adult">Sign in as Morgan</button></article>
         <article class="allergy"><h2>Ethan Parker</h2><p class="sub">Child · 4 test allergy records</p><button class="primary" type="button" id="child">Sign in as Ethan</button></article>
@@ -25,31 +25,118 @@
     </section>
   </main>
   <script>
-    // Resolve the current server ID of the selected fictional patient using its stable identifier.
-    // This public sandbox lookup requests only IDs, not clinical records.
-    // All patient demographics and allergies are read only after SMART authorization.
-    async function startSignIn(value) {
-      var system = "https://jingle9.github.io/smartapp/test-fixtures";
-      if (!["allergy-passport-demo-adult-v1","allergy-passport-demo-child-v1"].includes(value)) throw new Error("Unknown demo patient.");
-      var query = new URLSearchParams({
-        identifier: system + "|" + value,
-        _elements: "id,identifier",
-        _count: "2"
+    // Only the two checked-in fictional fixtures may be restored to this public test server.
+    const sandboxBase = "https://r4.smarthealthit.org";
+    const fixtureSystem = "https://jingle9.github.io/smartapp/test-fixtures";
+    const fixtures = {
+      "allergy-passport-demo-adult-v1": {file: "synthetic-allergy-adult.json", count: 7},
+      "allergy-passport-demo-child-v1": {file: "synthetic-allergy-child.json", count: 4}
+    };
+
+    async function searchSandbox(type, params) {
+      var response = await fetch(sandboxBase + "/" + type + "?" + new URLSearchParams(params), {
+        headers: {Accept: "application/fhir+json"}, cache: "no-store"
       });
-      var response = await fetch("https://r4.smarthealthit.org/Patient?" + query.toString(), {
-        headers: {Accept: "application/fhir+json"},
-        cache: "no-store"
-      });
-      if (!response.ok) throw new Error("The sandbox lookup failed. Please try again.");
+      if (!response.ok) throw new Error("Sandbox lookup failed (HTTP " + response.status + ").");
       var bundle = await response.json();
-      var matches = (bundle.entry || []).map(function (entry) { return entry.resource; }).filter(function (patient) {
-        return patient && patient.resourceType === "Patient" && patient.id
-          && (patient.identifier || []).some(function (id) { return id.system === system && id.value === value; });
-      });
-      if (matches.length !== 1 || (typeof bundle.total === "number" && bundle.total !== 1)) {
-        throw new Error("The selected synthetic demo patient is not uniquely available. The sandbox may have reset. Restore the demo data and try again.");
+      if (bundle.resourceType !== "Bundle" || bundle.type !== "searchset"
+          || (bundle.link || []).some(function (link) { return link.relation === "next"; })) {
+        throw new Error("Unexpected or incomplete sandbox search response.");
       }
-      var launchOptions = [3, matches[0].id, "", "AUTO", 0, 0, 0, "", "", "", "", "", "", 0, 1, ""];
+      return (bundle.entry || []).map(function (entry) { return entry.resource; })
+        .filter(function (resource) { return resource && resource.resourceType === type; });
+    }
+
+    function hasIdentifier(resource, value) {
+      return (resource.identifier || []).some(function (id) {
+        return id.system === fixtureSystem && id.value === value;
+      });
+    }
+
+    // Load and validate the original transaction from our own GitHub Pages site.
+    async function loadFixture(value) {
+      if (!Object.prototype.hasOwnProperty.call(fixtures, value)) throw new Error("Unknown demo patient.");
+      var config = fixtures[value];
+      var response = await fetch(config.file, {cache: "no-store"});
+      if (!response.ok) throw new Error("Could not load the synthetic fixture.");
+      var bundle = await response.json();
+      var entries = bundle.entry || [];
+      if (bundle.resourceType !== "Bundle" || bundle.type !== "transaction" || entries.length !== config.count + 1) {
+        throw new Error("Invalid synthetic fixture.");
+      }
+      var ids = new Set();
+      entries.forEach(function (entry, i) {
+        var resource = entry.resource || {};
+        var type = i === 0 ? "Patient" : "AllergyIntolerance";
+        var id = (resource.identifier || []).find(function (item) { return item.system === fixtureSystem; });
+        var tagged = ((resource.meta || {}).tag || []).some(function (tag) {
+          return tag.system === fixtureSystem && tag.code === "synthetic-demo";
+        });
+        var request = entry.request || {};
+        if (!id || typeof id.value !== "string" || ids.has(id.value) || !tagged || resource.resourceType !== type
+            || (i === 0 ? id.value !== value : !id.value.startsWith(value + "-"))
+            || (i > 0 && (!resource.patient || resource.patient.reference !== entries[0].fullUrl))
+            || request.method !== "POST" || request.url !== type
+            || request.ifNoneExist !== "identifier=" + encodeURIComponent(fixtureSystem + "|" + id.value)) {
+          throw new Error("Unsafe or invalid synthetic fixture; no data was uploaded.");
+        }
+        ids.add(id.value);
+      });
+      return {bundle: bundle, allergyIds: Array.from(ids).slice(1)};
+    }
+
+    // Before authorization, inspect only identifiers and references of our test records.
+    async function inspectFixture(value, expectedIds) {
+      var matches = await searchSandbox("Patient", {
+        identifier: fixtureSystem + "|" + value, _elements: "id,identifier", _count: "2"
+      });
+      if (matches.length === 0) return {complete: false};
+      if (matches.length !== 1 || !matches[0].id || !hasIdentifier(matches[0], value)) {
+        throw new Error("Demo patient is not uniquely available; cannot safely continue.");
+      }
+      var patientId = matches[0].id;
+      var allergies = await searchSandbox("AllergyIntolerance", {
+        patient: patientId, _elements: "id,identifier,patient", _count: "100"
+      });
+      var complete = true;
+      expectedIds.forEach(function (id) {
+        var count = allergies.filter(function (record) { return hasIdentifier(record, id); }).length;
+        if (count > 1) throw new Error("Duplicate demo allergy identifier; cannot safely continue.");
+        if (count === 0) complete = false;
+      });
+      return {complete: complete, patientId: patientId};
+    }
+
+    async function prepareDemoPatient(value) {
+      var status = document.getElementById("status");
+      status.textContent = "Checking synthetic demo data…";
+      var fixture = await loadFixture(value);
+      var result = await inspectFixture(value, fixture.allergyIds);
+      if (!result.complete) {
+        status.textContent = "Restoring missing synthetic demo data…";
+        // Conditional creates preserve existing records and avoid duplicates on repeat launches.
+        var response = await fetch(sandboxBase + "/", {
+          method: "POST",
+          headers: {"Content-Type": "application/fhir+json", Accept: "application/fhir+json"},
+          body: JSON.stringify(fixture.bundle)
+        });
+        if (!response.ok) throw new Error("Demo data restoration failed (HTTP " + response.status + ").");
+        var transaction = await response.json();
+        if (transaction.resourceType !== "Bundle" || transaction.type !== "transaction-response"
+            || (transaction.entry || []).length !== fixture.bundle.entry.length
+            || !transaction.entry.every(function (entry) {
+              return /^2\d\d(?:\s|$)/.test((entry.response || {}).status || "");
+            })) throw new Error("Sandbox did not confirm the complete restoration.");
+        result = await inspectFixture(value, fixture.allergyIds);
+        if (!result.complete) throw new Error("Demo data is incomplete after restoration. Please try again later.");
+      }
+      return result.patientId;
+    }
+
+    async function startSignIn(value) {
+      var patientId = await prepareDemoPatient(value);
+      document.getElementById("status").textContent = "Starting SMART sign-in…";
+      var launchOptions = [3, patientId, "", "AUTO", 0, 0, 0, "", "", "", "", "", "", 0, 1, ""];
       var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/"
         + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
         + "/fhir";
@@ -67,7 +154,7 @@
       adult.disabled = true;
       child.disabled = true;
       document.getElementById("error").hidden = true;
-      document.getElementById("status").textContent = "Starting SMART sign-in…";
+      document.getElementById("status").textContent = "Checking synthetic demo data…";
       try {
         await startSignIn(value);
       } catch (error) {
