@@ -73,7 +73,7 @@ function displayDocument(bundle) {
     byId("record-note").textContent="This record includes both active entries and a negative allergy statement. These recorded statements may need clarification.";
     byId("record-note").hidden=false;
   }
-  renderRecords();
+  renderRecords(true);
   byId("record").hidden=false;
 }
 async function openSharedPassport() {
