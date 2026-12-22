@@ -140,7 +140,12 @@
         throw new Error("The two demo patients could not be uniquely identified.");
       }
       document.getElementById("status").textContent = "Starting SMART sign-in…";
-      var launchOptions = [3, patientIds.join(","), "", "AUTO", 0, 0, 0, "", "", "", "", "", "", 0, 1, ""];
+      var launchOptions = [
+        3, patientIds.join(","), "", "AUTO",
+        0, 0, 0,
+        "", "", "", "", "", "",
+        0, 1, ""
+      ];
       var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/"
         + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
         + "/fhir";
