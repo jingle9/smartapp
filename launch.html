@@ -3,23 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign in | SMART Patient App</title>
+  <title>Choose a demo patient | My Allergy Passport</title>
+  <link rel="icon" href="passport-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="passport.css">
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
 </head>
 <body>
+  <header><div class="top"><a class="brand" href="./"><img src="passport-icon.svg" alt=""><span>My Allergy Passport</span></a></div></header>
   <main>
-    <h1>Starting patient sign-in…</h1>
-    <p>You are leaving this page for the SMART sandbox. Sign in there as the patient, then the sandbox sends you back here.</p>
-    <p id="error" role="alert"></p>
-    <p><a href="./">Return to My Allergy Passport</a></p>
+    <section class="panel" aria-labelledby="heading">
+      <h1 id="heading">Choose a demo patient</h1>
+      <p class="sub">Sign in through the SMART sandbox to view one fictional patient's allergy records.</p>
+      <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));">
+        <article class="allergy"><h2>Morgan Bennett</h2><p class="sub">Adult · 7 test allergy records</p><button class="primary" type="button" id="adult">Sign in as Morgan</button></article>
+        <article class="allergy"><h2>Ethan Parker</h2><p class="sub">Child · 4 test allergy records</p><button class="primary" type="button" id="child">Sign in as Ethan</button></article>
+      </div>
+      <p id="status" role="status"></p>
+      <p id="error" class="error" role="alert" hidden></p>
+      <p class="small">Synthetic educational records only.</p>
+      <p><a href="./">Return to My Allergy Passport</a></p>
+    </section>
   </main>
   <script>
-    // Resolve the current server ID of our fictional adult using its stable identifier.
+    // Resolve the current server ID of the selected fictional patient using its stable identifier.
     // This public sandbox lookup requests only IDs, not clinical records.
     // All patient demographics and allergies are read only after SMART authorization.
-    async function startSignIn() {
+    async function startSignIn(value) {
       var system = "https://jingle9.github.io/smartapp/test-fixtures";
-      var value = "allergy-passport-demo-adult-v1";
+      if (!["allergy-passport-demo-adult-v1","allergy-passport-demo-child-v1"].includes(value)) throw new Error("Unknown demo patient.");
       var query = new URLSearchParams({
         identifier: system + "|" + value,
         _elements: "id,identifier",
@@ -36,7 +47,7 @@
           && (patient.identifier || []).some(function (id) { return id.system === system && id.value === value; });
       });
       if (matches.length !== 1 || (typeof bundle.total === "number" && bundle.total !== 1)) {
-        throw new Error("Our synthetic demo patient is not uniquely available. The sandbox may have reset. Restore the demo data and try again.");
+        throw new Error("The selected synthetic demo patient is not uniquely available. The sandbox may have reset. Restore the demo data and try again.");
       }
       var launchOptions = [3, matches[0].id, "", "AUTO", 0, 0, 0, "", "", "", "", "", "", 0, 1, ""];
       var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/"
@@ -50,10 +61,25 @@
         iss: sandboxIss
       });
     }
-    startSignIn().catch(function (error) {
-      document.querySelector("h1").textContent = "Could not start sign-in";
-      document.getElementById("error").textContent = error.message || String(error);
-    });
+    var adult = document.getElementById("adult");
+    var child = document.getElementById("child");
+    async function choosePatient(value) {
+      adult.disabled = true;
+      child.disabled = true;
+      document.getElementById("error").hidden = true;
+      document.getElementById("status").textContent = "Starting SMART sign-in…";
+      try {
+        await startSignIn(value);
+      } catch (error) {
+        document.getElementById("status").textContent = "";
+        document.getElementById("error").textContent = error.message || String(error);
+        document.getElementById("error").hidden = false;
+        adult.disabled = false;
+        child.disabled = false;
+      }
+    }
+    adult.addEventListener("click",function () { choosePatient("allergy-passport-demo-adult-v1"); });
+    child.addEventListener("click",function () { choosePatient("allergy-passport-demo-child-v1"); });
   </script>
 </body>
 </html>
