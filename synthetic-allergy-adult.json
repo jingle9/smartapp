@@ -322,7 +322,6 @@
                 "text": "Lip swelling"
               }
             ],
-            "severity": "moderate",
             "description": "Hives and lip swelling shortly after eating shrimp; subsequently assessed by an allergist.",
             "onset": "2019-06-22"
           }
@@ -533,23 +532,6 @@
           "reference": "urn:uuid:2258de26-c164-5b4d-8ac6-ef1965051ed8"
         },
         "recordedDate": "2023-04-15",
-        "reaction": [
-          {
-            "manifestation": [
-              {
-                "text": "Sneezing"
-              },
-              {
-                "text": "Nasal congestion"
-              },
-              {
-                "text": "Watery eyes"
-              }
-            ],
-            "severity": "mild",
-            "description": "Recurrent springtime symptoms consistent with seasonal allergic rhinitis."
-          }
-        ],
         "note": [
           {
             "text": "Fictional educational test record; not real patient information."
