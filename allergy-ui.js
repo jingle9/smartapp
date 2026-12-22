@@ -109,13 +109,13 @@ function renderCard(item) {
   if (item.type && item.type !== "allergy") pills.append(element("span",words(item.type),"pill"));
   card.append(pills);
   var details = element("dl",null,"details");
-  if (item.criticality) details.append(element("dt","Recorded criticality"),element("dd",words(item.criticality)));
-  if (formatRecordDate(item.recordedDate) !== "Not recorded") details.append(element("dt","Record date"),element("dd",formatRecordDate(item.recordedDate)));
+  details.append(element("dt","Recorded criticality"),element("dd",item.criticality ? words(item.criticality) : "Not recorded"));
+  details.append(element("dt","Record date"),element("dd",formatRecordDate(item.recordedDate)));
   if (details.childElementCount) card.append(details);
   var section = element("div",null,"reaction");
   section.append(element("h4","Previous reactions"));
   var reactions = Array.isArray(item.reaction) ? item.reaction : [];
-  // Hide this entire area when no recorded reaction details are available.
+  // Show a brief missing-data message rather than an empty reaction section.
   reactions = reactions.filter(function(r) {
     return r && ((r.manifestation || []).some(function(m){return !!codeText(m);}) || r.severity || r.onset || r.description || codeText(r.substance));
   });
@@ -124,19 +124,20 @@ function renderCard(item) {
     var row = element("div",null,"event-top");
     var manifestations = (r.manifestation || []).map(codeText).filter(Boolean);
     if (manifestations.length) row.append(element("strong","Recorded symptoms"));
-    if (r.severity) row.append(element("span","Severity: "+words(r.severity),"pill "+(["severe","moderate"].includes(r.severity)?r.severity:"")));
+    row.append(element("span","Severity: "+(r.severity ? words(r.severity) : "Not recorded"),"pill "+(["severe","moderate"].includes(r.severity)?r.severity:"")));
     if (row.childElementCount) event.append(row);
     if (manifestations.length) {
       var symptoms = element("ul",null,"manifestations");
       manifestations.forEach(function (m) { symptoms.append(element("li",m)); });
       event.append(symptoms);
     }
-    if (formatRecordDate(r.onset) !== "Not recorded") event.append(element("p","Reaction date: "+formatRecordDate(r.onset),"small"));
+    event.append(element("p","Reaction date: "+formatRecordDate(r.onset),"small"));
     if (r.substance) event.append(element("p","Reaction substance: "+(codeText(r.substance)||"Not recorded"),"small"));
     if (r.description) event.append(element("p",r.description,"event-description"));
     section.append(event);
   });
   if (reactions.length) card.append(section);
+  else card.append(element("p","No reaction details recorded.","small"));
   return card;
 }
 // Use FHIR's recorded category; never guess clinical categories from names.
