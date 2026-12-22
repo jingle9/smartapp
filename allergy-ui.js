@@ -97,12 +97,13 @@ function renderCard(item, showCriticality) {
   title.append(element("h3",allergenName(item)));
   head.append(icon,title);card.append(head);
   var category = categories.find(function (c) { return c.key === categoryKey(item); });
-  if (category) title.append(element("p",category.key === "multiple" ? (item.category||[]).map(words).join(", ") : category.label,"small"));
+  // The category heading already labels active cards. Keep category context in mixed groups and shared records.
+  if (category && (showCriticality || !currentRecord(item) || category.key === "multiple")) title.append(element("p",category.key === "multiple" ? (item.category||[]).map(words).join(", ") : category.label,"small"));
   var clinical = statusCode(item.clinicalStatus,"clinical");
   var verification = statusCode(item.verificationStatus,"verification");
   var pills = element("div",null,"pills");
-  pills.append(element("span","Clinical: "+words(clinical),"pill"),
-    element("span","Confirmation: "+words(verification),"pill "+(verification==="confirmed"?"confirmed":verification==="unconfirmed"||verification==="presumed"?"caution":"")));
+  pills.append(element("span",(showCriticality || !clinical ? "Clinical: " : "")+words(clinical),"pill"),
+    element("span",(showCriticality || !verification ? "Confirmation: " : "")+words(verification),"pill "+(verification==="confirmed"?"confirmed":verification==="unconfirmed"||verification==="presumed"?"caution":"")));
   if (negativeStatement(item)) pills.append(element("span","Negative statement","pill caution"));
   if (verification==="entered-in-error") pills.append(element("span","Invalid record","pill caution"));
   // Allergy is implicit in this view; distinguish intolerance when explicitly recorded.
