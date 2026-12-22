@@ -1,0 +1,339 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:661def01-1eb8-5430-af71-8b25d3bdd1f8",
+      "resource": {
+        "resourceType": "Patient",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://jingle9.github.io/smartapp/test-fixtures",
+              "code": "synthetic-demo",
+              "display": "Fictional patient for educational demonstration"
+            }
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://jingle9.github.io/smartapp/test-fixtures",
+            "value": "allergy-passport-demo-child-v1"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "use": "official",
+            "family": "Parker",
+            "given": [
+              "Ethan"
+            ]
+          }
+        ],
+        "gender": "male",
+        "birthDate": "2018-05-16"
+      },
+      "request": {
+        "method": "POST",
+        "url": "Patient",
+        "ifNoneExist": "identifier=https%3A%2F%2Fjingle9.github.io%2Fsmartapp%2Ftest-fixtures%7Callergy-passport-demo-child-v1"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:b29afeba-0276-5672-a6c4-0666f2494998",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://jingle9.github.io/smartapp/test-fixtures",
+              "code": "synthetic-demo",
+              "display": "Fictional patient for educational demonstration"
+            }
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://jingle9.github.io/smartapp/test-fixtures",
+            "value": "allergy-passport-demo-child-v1-peanut"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "type": "allergy",
+        "category": [
+          "food"
+        ],
+        "criticality": "high",
+        "code": {
+          "text": "Peanut"
+        },
+        "patient": {
+          "reference": "urn:uuid:661def01-1eb8-5430-af71-8b25d3bdd1f8"
+        },
+        "recordedDate": "2021-08-22",
+        "reaction": [
+          {
+            "manifestation": [
+              {
+                "text": "Anaphylaxis"
+              },
+              {
+                "text": "Generalized hives"
+              },
+              {
+                "text": "Wheezing"
+              }
+            ],
+            "severity": "severe",
+            "description": "Developed widespread hives and wheezing shortly after eating a peanut-containing snack. Anaphylaxis documented in emergency care.",
+            "onset": "2021-08-21"
+          }
+        ],
+        "note": [
+          {
+            "text": "Fictional educational test record; not real patient information."
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "AllergyIntolerance",
+        "ifNoneExist": "identifier=https%3A%2F%2Fjingle9.github.io%2Fsmartapp%2Ftest-fixtures%7Callergy-passport-demo-child-v1-peanut"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:4c4a35b3-00fc-5a0b-9031-703ffe67ed20",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://jingle9.github.io/smartapp/test-fixtures",
+              "code": "synthetic-demo",
+              "display": "Fictional patient for educational demonstration"
+            }
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://jingle9.github.io/smartapp/test-fixtures",
+            "value": "allergy-passport-demo-child-v1-egg"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "type": "allergy",
+        "category": [
+          "food"
+        ],
+        "criticality": "high",
+        "code": {
+          "text": "Egg"
+        },
+        "patient": {
+          "reference": "urn:uuid:661def01-1eb8-5430-af71-8b25d3bdd1f8"
+        },
+        "recordedDate": "2022-03-08",
+        "reaction": [
+          {
+            "manifestation": [
+              {
+                "text": "Hives"
+              },
+              {
+                "text": "Lip swelling"
+              }
+            ],
+            "severity": "moderate",
+            "description": "Developed hives and lip swelling after eating scrambled egg; subsequently assessed by an allergist.",
+            "onset": "2022-03-05"
+          }
+        ],
+        "note": [
+          {
+            "text": "Fictional educational test record; not real patient information."
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "AllergyIntolerance",
+        "ifNoneExist": "identifier=https%3A%2F%2Fjingle9.github.io%2Fsmartapp%2Ftest-fixtures%7Callergy-passport-demo-child-v1-egg"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:31d20f30-fbe8-5b58-b5c4-bbe5a8bb0872",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://jingle9.github.io/smartapp/test-fixtures",
+              "code": "synthetic-demo",
+              "display": "Fictional patient for educational demonstration"
+            }
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://jingle9.github.io/smartapp/test-fixtures",
+            "value": "allergy-passport-demo-child-v1-amoxicillin"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "unconfirmed"
+            }
+          ]
+        },
+        "type": "allergy",
+        "category": [
+          "medication"
+        ],
+        "criticality": "unable-to-assess",
+        "code": {
+          "text": "Amoxicillin"
+        },
+        "patient": {
+          "reference": "urn:uuid:661def01-1eb8-5430-af71-8b25d3bdd1f8"
+        },
+        "recordedDate": "2024-02-13",
+        "reaction": [
+          {
+            "manifestation": [
+              {
+                "text": "Generalized hives"
+              }
+            ],
+            "severity": "moderate",
+            "description": "Reported generalized hives during a course of amoxicillin. No breathing symptoms reported; drug allergy not formally confirmed.",
+            "onset": "2024-02-12"
+          }
+        ],
+        "note": [
+          {
+            "text": "Fictional educational test record; not real patient information."
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "AllergyIntolerance",
+        "ifNoneExist": "identifier=https%3A%2F%2Fjingle9.github.io%2Fsmartapp%2Ftest-fixtures%7Callergy-passport-demo-child-v1-amoxicillin"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:f5d5787f-5e90-55ab-a3f0-cb4fdb43a3a9",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://jingle9.github.io/smartapp/test-fixtures",
+              "code": "synthetic-demo",
+              "display": "Fictional patient for educational demonstration"
+            }
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://jingle9.github.io/smartapp/test-fixtures",
+            "value": "allergy-passport-demo-child-v1-grass-pollen"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "type": "allergy",
+        "category": [
+          "environment"
+        ],
+        "criticality": "low",
+        "code": {
+          "text": "Grass pollen"
+        },
+        "patient": {
+          "reference": "urn:uuid:661def01-1eb8-5430-af71-8b25d3bdd1f8"
+        },
+        "recordedDate": "2025-06-09",
+        "reaction": [
+          {
+            "manifestation": [
+              {
+                "text": "Sneezing"
+              },
+              {
+                "text": "Itchy eyes"
+              }
+            ],
+            "severity": "mild",
+            "description": "Recurrent sneezing and itchy eyes during grass pollen season."
+          }
+        ],
+        "note": [
+          {
+            "text": "Fictional educational test record; not real patient information."
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "AllergyIntolerance",
+        "ifNoneExist": "identifier=https%3A%2F%2Fjingle9.github.io%2Fsmartapp%2Ftest-fixtures%7Callergy-passport-demo-child-v1-grass-pollen"
+      }
+    }
+  ]
+}
