@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://api.vaxx.link; base-uri 'none'; form-action 'none'">
+<title>Shared Allergy Passport</title>
+<link rel="icon" href="passport-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="passport.css">
+</head><body>
+<header><div class="top"><a class="brand" href="./" aria-label="My Allergy Passport home"><img src="passport-icon.svg" alt=""><span>My Allergy Passport</span></a><span>Shared record</span></div></header>
+<main>
+<p id="loading" role="status">Opening encrypted allergy passport…</p>
+<p id="error" class="error" role="alert" hidden></p>
+<section id="record" hidden>
+<div class="snapshot-note"><strong>Shared allergy record</strong><p class="small">Read-only educational snapshot. This is not a live medical record or a complete medical summary.</p><p id="snapshot-date" class="small"></p></div>
+<div class="panel hero"><div><p class="small">Patient information</p><h1 id="name"></h1><div id="identity" class="identity"></div></div><span class="pill">Synthetic demo</span></div>
+<section class="panel" aria-labelledby="allergy-heading"><div class="result-head"><div><h2 id="allergy-heading">Recorded allergies &amp; intolerances</h2><p class="sub">Review the recorded substances, clinical status, past symptoms, severity and dates.</p></div><p id="result-count" class="result-total" role="status" hidden></p></div><p id="record-note" class="notice" hidden></p><div id="category-bar" class="category-bar" role="group" aria-label="Filter allergies by category" hidden></div><div id="cards"></div></section>
+</section><footer>Educational example only · Recorded clinical information, not a diagnosis or treatment recommendation.</footer></main>
+<script src="allergy-ui.js"></script><script src="shared.js"></script>
+</body></html>
