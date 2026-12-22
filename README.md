@@ -1,42 +1,278 @@
 # My Allergy Passport
 
-A patient-facing SMART on FHIR educational prototype built from the starter app. It reads the signed-in patient's identity and recorded allergies and intolerances, groups recorded allergens by their FHIR category and shows reaction history when available, and can generate a SMART Health Link for synthetic test data. It does not diagnose allergies or predict reaction severity.
+**A patient-facing SMART on FHIR application for viewing and sharing recorded allergy information.**
 
-## Launch
+[Launch the app](https://jingle9.github.io/smartapp/) · [Source repository](https://github.com/jingle9/smartapp) · [Static hosting health check](https://jingle9.github.io/smartapp/health.html)
 
-1. Open https://jingle9.github.io/smartapp/ and click **Sign in** (or open https://jingle9.github.io/smartapp/launch.html directly).
-2. Before SMART sign-in, the app checks both demo fixtures' Patient and AllergyIntolerance identifiers, restores missing synthetic records if needed, verifies completeness, and supplies both current sandbox patient IDs to the SMART launcher.
-3. On the SMART Sandbox Patient Login screen, choose Morgan Bennett (adult, seven allergies: two medication, two food, three environment) or Ethan Parker (child, four allergies: one medication, two food, one environment). Complete the SMART login and review the allergy cards. Dates display only the recorded date portion. Morgan alone is sufficient for the main demonstration; Ethan is an independent synthetic patient, not a caregiver proxy authorization scenario.
-4. Review the recorded allergens, status and available reactions, and select **Create health link** if you want to test sharing.
-5. Sign out before changing patients. Use only synthetic data.
+> Educational prototype using fictional SMART Health IT sandbox patients only. Do not use real patient data. This app displays recorded information; it does not diagnose allergies or predict reaction severity.
 
-The sender and receiver share passport.css, passport-icon.svg and allergy-ui.js. GitHub Pages serves these root files directly, with no build step. Keep Pages configured for the main branch / (root). Health check: https://jingle9.github.io/smartapp/health.html.
+## 1. Purpose and intended users
 
-## SMART configuration and data flow
+Patients may need to recall the name of a medication or food that caused a reaction, describe their previous symptoms, and share that information with healthcare professionals. My Allergy Passport brings recorded allergies and intolerances into one readable view and provides a QR code for sharing an encrypted allergy-only record.
 
-- Patient standalone launch; R4 SMART Health IT sandbox, issuer constructed in launch.html.
-- Public client ID: my_web_app; no client secret; redirect URI: index.html.
-- Requested scope: `launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read`.
-- `FHIR.oauth2.authorize()` starts authorization, then `FHIR.oauth2.ready()` resolves to an authorized client. The patient context determines the patient ID.
-- `client.patient.read()` obtains Patient. `client.request("AllergyIntolerance?patient=" + encodeURIComponent(id) + "&_count=100", {pageLimit:0, flat:true})` retrieves all allergy search pages as an array. No other clinical FHIR resource types are retrieved or written by the app. Before authorization, the sandbox-only fixture check requests only IDs, identifiers and patient references for both fictional demo patients; missing test resources are restored through a conditional-create transaction. All clinical display reads remain SMART-authorized.
-- AllergyIntolerance.patient references Patient. The code, clinicalStatus, verificationStatus, criticality, recordedDate, and every reaction's manifestation, severity, onset and substance drive the cards. The app displays and filters the recorded FHIR category without inferring it from the allergen name; missing or unsupported categories are shown as Unclassified. All eleven custom demo allergy records have verified category values. Illustrative pictograms use the recorded substance name when recognized; unknown substances have a generic icon. The original resources are not changed.
-- Missing clinical or confirmation status, criticality, record date, reaction severity and reaction date are labeled Not recorded. If no reaction details are present, a concise “No reaction details recorded” message is displayed instead of an empty reaction panel. Missing data does not mean no reaction occurred. An empty search is not a declaration of no allergies. Historical, negative, refuted and entered-in-error data are separated from active records; conflicting negative statements remain visible. Clinical status and criticality are reported, not calculated. To simplify the patient-facing view, recorded criticality is shown only in the shared health-link viewer, while the original FHIR value remains in the encrypted document. Sandbox category values may be inaccurate.
-- No caregiver proxy authorization is implemented; both fixtures use the same synthetic patient-context SMART launch.
+The intended user is a patient viewing their own authorized record. The two fictional patients demonstrate adult and pediatric records independently; caregiver proxy access is not implemented.
 
-## Synthetic test data and sandbox recovery
+### Main features
 
-[synthetic-allergy-adult.json](synthetic-allergy-adult.json) is a FHIR transaction Bundle with one fictional Patient and seven AllergyIntolerance resources. It was successfully imported into the public R4 sandbox on 2026-12-22. The sandbox assigns resource IDs and resolves the patient references automatically. Morgan deliberately includes three missing-data examples: shrimp reaction severity is absent, house dust mite reaction date is absent, and tree pollen has no recorded reaction details. The amoxicillin record retains its complete documented reaction for demonstration.
+- Category-grouped allergy cards with illustrative icons and filters for recorded categories.
+- Clinical and confirmation status, record date, previous reaction symptoms, reaction severity and reaction date when available.
+- Explicit handling of missing information, without assuming that missing records mean no allergies.
+- SMART Health Link (SHL) QR code and a read-only receiver view that additionally shows recorded criticality.
+- Automatic restoration of the two synthetic test fixtures when the public sandbox has missing records.
 
-[synthetic-allergy-child.json](synthetic-allergy-child.json) is a separate FHIR transaction Bundle with Ethan Parker and four AllergyIntolerance resources. It was imported and verified on 2026-12-22. Both files contain synthetic data only.
+## 2. Reproducible launch instructions
 
-The sandbox can periodically reset. On each demo sign-in, `launch.html` loads each of the two checked-in synthetic fixtures and checks its stable identifiers on the public R4 sandbox. If the expected Patient and allergy records are already present, no write is made. If any are missing, it sends the fixture transaction Bundle via HTTP POST to `https://r4.smarthealthit.org/` with content type `application/fhir+json`. The bundle uses conditional-create requests (`ifNoneExist`) to preserve existing records and prevent duplicates. The app then verifies both sets of expected identifiers before starting SMART authorization. The two distinct current patient IDs are passed as a comma-separated list in the sandbox simulation configuration; the actual patient context is returned by SMART authorization. If restoration fails or identifiers are ambiguous, sign-in stops with an error. No GitHub Actions schedule or manual setup is required under normal sandbox conditions. The write destination and two fixture paths are hard-coded; only tagged synthetic fixture resources are submitted. Never load real data. CORS preflight and conditional transaction submission for both existing fixtures were verified on 2026-12-22; simulated missing-data and failure cases were also tested.
+1. Open [My Allergy Passport](https://jingle9.github.io/smartapp/) in a modern browser and click **Sign in**.
+2. Wait while the app verifies both demo fixtures and restores any missing synthetic resources automatically.
+3. On the SMART Sandbox **Patient Login** page, select one of the two fictional patients. The sandbox uses a simulated login (not real credentials). Click **Login**, then **Approve** on the authorization screen.
+4. Review the patient's allergy cards. Select **All records**, **Medication**, **Food**, or **Environment** to filter the results.
+5. Click **Create health link**. Use **Open shared passport** or scan the generated QR code to view the read-only shared information. A link contains the decryption key; share only with the intended recipient and only for this synthetic demo.
+6. Click **Sign out** before choosing a different patient.
 
-## Sharing and privacy
+| Test patient | Expected entries | Medication | Food | Environment |
+| --- | ---: | ---: | ---: | ---: |
+| Morgan Bennett (adult) | 7 | 2 | 2 | 3 |
+| Ethan Parker (child) | 4 | 1 | 2 | 1 |
 
-The share button is restricted to the SMART Health IT test environment. It builds an allergy-only FHIR document Bundle, omitting entries marked entered-in-error, with Patient demographics, Composition and AllergyIntolerance entries. The original allergy category values are preserved in the shared document and may be inaccurate in the sandbox. It is not a complete International Patient Summary or a claim of validated IPS conformance. On an explicit share click, JOSE encrypts the document (JWE A256GCM), uploads encrypted data to the starter app's public demo API (api.vaxx.link), and creates a SMART Health Link whose QR code includes the decryption key. The QR opens our read-only shared.html viewer. The viewer decodes the SHL payload, requests its manifest, downloads the encrypted file and decrypts it locally with browser Web Crypto. It never sends the key to the host. It reuses the category cards and displays original recorded symptoms, reaction severity, dates, verification and criticality. The receiver supports this app's single-file, unflagged demo links only; it is not a general-purpose SHL viewer. Previously generated QR codes still point to the original external viewer; generate a new QR code to use the new page. Anyone who receives the link can access the shared data. Never use real patient data or put health links, access tokens, or passwords in this public repository. The only FHIR writes are the pre-launch conditional creates for missing synthetic fixture records. The authorized patient-facing clinical view remains read-only. Sign out clears the browser's local SMART session; it does not revoke an already issued health link.
+Morgan is sufficient for the main demonstration. Ethan is an additional independent test case.
 
-## Contributions
+The app is hosted on GitHub Pages from the main branch, repository root. No build step or separate application backend is required. The **Health check** page verifies static hosting only, not the availability of external FHIR or SHL services. Dependencies include fhirclient 3.0.1, qrcodejs 1.0.0, and JOSE 4.15.5.
 
-Compared with the starter app: new allergy passport UI, category-grouped allergen cards, local pictograms, explicit status and reaction history, missing-data and error handling, patient-scoped paginated search, narrowed scope, automatic synthetic fixture restoration, and allergy-only sharing. The original standalone OAuth flow, static hosting, and SMART Health Link mechanism are retained.
+## 3. FHIR resources and relationships
 
-References: [FHIR R4 AllergyIntolerance](https://hl7.org/fhir/R4/allergyintolerance.html), [SMART App Launch](https://hl7.org/fhir/smart-app-launch/), [SMART Health Links](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html).
+The authorized clinical view retrieves two FHIR R4 resource types. Patient contains demographics; AllergyIntolerance records a patient's allergy or intolerance, including its substance, category and reactions.
+
+```mermaid
+flowchart LR
+    P["Patient<br/>id, name, birthDate, gender"]
+    A["AllergyIntolerance<br/>code, category, status, criticality"]
+    R["reaction[]<br/>manifestation, severity, onset, description"]
+    A -->|"patient.reference → Patient/id"| P
+    A -->|"contains zero or more"| R
+```
+
+A reaction is an element within AllergyIntolerance, not a separate FHIR resource. Multiple allergy records can refer to the same Patient. The app does not use Condition or Observation to infer symptoms or diagnoses.
+
+| FHIR field | Use in the app |
+| --- | --- |
+| Patient.name, birthDate, gender | Patient heading, age and demographics |
+| AllergyIntolerance.patient | Associates each record with the authorized patient |
+| code.text / code.coding | Recorded allergen name |
+| category | Group and filter by the recorded FHIR category |
+| clinicalStatus | Active, inactive or resolved status |
+| verificationStatus | Confirmation status, including unconfirmed |
+| recordedDate | Date the allergy was recorded |
+| reaction[].manifestation | Symptoms of a recorded reaction |
+| reaction[].severity / onset | Severity and date of that specific reaction |
+| reaction[].description / substance | Additional recorded details |
+| criticality | Recorded potential risk; displayed in the shared viewer, not the patient cards |
+
+**Criticality and reaction severity are not the same.** The former is the recorded assessment of potential harm from future exposure, and the latter describes a particular past reaction. The app reports both values as documented without calculating either.
+
+## 4. SMART authorization and configuration
+
+| Setting | Value and explanation |
+| --- | --- |
+| Launch type | Patient Standalone Launch. The app starts outside an EHR, and the SMART sandbox supplies the authorized patient context. |
+| Issuer (iss) | SMART Health IT R4 sandbox URL constructed in launch.html with the two current synthetic patient IDs. The launcher-specific simulation segment identifies the test configuration. |
+| clientId | my_web_app, a public application identifier; not a password, client secret or access token. |
+| redirectUri | index.html (resolved to https://jingle9.github.io/smartapp/index.html). The authorization server returns the browser to this callback; in a registered environment it must match the configured redirect URI. |
+| scope | `launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read` |
+
+The requested scopes provide patient context, identity information and read access to Patient and AllergyIntolerance. Requested scopes are not a guarantee that all permissions will be granted; authorization and the actual FHIR responses determine what is accessible. Clinical data is read using the authorized client, not the public fixture-restoration endpoint.
+
+### SMART authorization and FHIR retrieval sequence
+
+```mermaid
+sequenceDiagram
+    actor P as Patient
+    participant L as launch.html
+    participant S as SMART sandbox
+    participant I as index.html
+    participant F as Authorized FHIR API
+    P->>L: Sign in
+    L->>L: Prepare both synthetic demo fixtures
+    L->>S: FHIR.oauth2.authorize(settings)
+    S->>P: Patient Login and permission screen
+    P->>S: Select patient, Login, Approve
+    S-->>I: Redirect with authorization code and state
+    I->>S: FHIR.oauth2.ready() completes token exchange
+    S-->>I: Authorized FHIR client and patient context
+    I->>F: client.patient.read()
+    F-->>I: Patient JSON
+    I->>F: client.request(AllergyIntolerance?patient=id)
+    F-->>I: Search Bundle pages
+    I->>I: Filter patient references and render cards
+    I-->>P: Allergy passport
+```
+
+The fhir-client library handles SMART endpoint discovery and the OAuth authorization-code flow; the live authorization request uses PKCE (S256). `FHIR.oauth2.authorize()` in launch.html initiates the redirect. `FHIR.oauth2.ready()` in index.html completes the callback and resolves to a FHIR client. The access token enables authorized API requests in the selected patient context.
+
+## 5. FHIR API requests and JSON responses
+
+The relevant calls from index.html are:
+
+```javascript
+var patient = await client.patient.read();
+var id = client.patient.id;
+var result = await client.request(
+  "AllergyIntolerance?patient=" + encodeURIComponent(id) + "&_count=100",
+  {pageLimit: 0, flat: true}
+);
+```
+
+The first call reads the Patient by the authorized ID. The second performs a patient-scoped search (GET AllergyIntolerance?patient=ID&_count=100). The server returns a searchset Bundle, whose matching resources appear under entry[].resource. The fhir-client library follows subsequent pages and returns a flat resource array; the app additionally checks each resource's patient reference.
+
+The following abbreviated **synthetic** R4 AllergyIntolerance JSON illustrates Morgan's amoxicillin record. The patient reference is represented by a placeholder because sandbox IDs can change after a reset.
+
+```json
+{
+  "resourceType": "AllergyIntolerance",
+  "clinicalStatus": {
+    "coding": [{"system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical", "code": "active"}]
+  },
+  "verificationStatus": {
+    "coding": [{"system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification", "code": "confirmed"}]
+  },
+  "code": {"text": "Amoxicillin"},
+  "patient": {"reference": "Patient/<patient-id>"},
+  "category": ["medication"],
+  "criticality": "high",
+  "recordedDate": "2018-04-13",
+  "reaction": [{
+    "manifestation": [
+      {"text": "Anaphylaxis"},
+      {"text": "Generalized hives"},
+      {"text": "Lip swelling"},
+      {"text": "Wheezing"}
+    ],
+    "severity": "severe",
+    "onset": "2018-04-12"
+  }]
+}
+```
+
+The app reads the recorded category rather than trying to infer clinical classifications from names. Missing or unsupported categories are displayed as Unclassified, and multiple categories are grouped separately. Illustrative icons use recognized substance names; unfamiliar names receive a generic icon. No source clinical resource is changed by filtering or displaying it.
+
+## 6. Synthetic test data and automatic restoration
+
+The checked-in FHIR transaction Bundles are [synthetic-allergy-adult.json](synthetic-allergy-adult.json) (one Patient, seven allergies) and [synthetic-allergy-child.json](synthetic-allergy-child.json) (one Patient, four allergies). All records are fictional, tagged as synthetic, and have stable fixture identifiers. They were imported and verified in the R4 public test sandbox on December 22, 2026.
+
+The sandbox may periodically reset. On each sign-in, launch.html checks the two fixtures' stable identifiers, not hard-coded server-assigned IDs. If a fixture is incomplete, it submits its original transaction Bundle to the public R4 sandbox using conditional-create requests (ifNoneExist). Existing matching resources are preserved; the app checks the expected identifiers again before continuing. If the data remain incomplete or ambiguous, sign-in stops and displays an error with a retry option.
+
+```mermaid
+sequenceDiagram
+    participant L as launch.html
+    participant B as Bundled synthetic JSON
+    participant F as Public R4 sandbox
+    loop Each of two demo patients
+        L->>B: loadFixture()
+        B-->>L: Validate tagged transaction Bundle
+        L->>F: inspectFixture() — search stable identifiers
+        F-->>L: Existing identifiers and references
+        alt Data missing
+            L->>F: POST transaction with ifNoneExist
+            F-->>L: Transaction response
+            L->>F: Verify expected identifiers again
+            F-->>L: Completeness and current patient ID
+        else All data present
+            L->>L: Reuse current patient ID; no write
+        end
+    end
+    L->>L: Verify two distinct IDs
+    L->>L: Start SMART authorize() with both IDs
+```
+
+This mechanism is sandbox-specific and does not require a scheduled job or manual setup under normal conditions. Before authorization, only the fixed synthetic fixtures and their identifiers/references are checked; if needed, the validated bundles are written to https://r4.smarthealthit.org/ using HTTP POST with application/fhir+json. The authorized patient-record view remains read-only. Never apply this recovery procedure to real clinical records.
+
+## 7. SMART Health Link and QR code sharing
+
+An explicit click on Create health link calls createHealthLink() in index.html. The app builds an allergy-only FHIR document Bundle containing Composition, Patient and AllergyIntolerance entries. Composition references the included Patient and allergy entries. The patient's allergy records are copied, references are updated for the document, and entries marked entered-in-error are excluded. The share includes all available records, regardless of the currently selected display filter.
+
+```mermaid
+sequenceDiagram
+    actor P as Patient
+    participant I as index.html
+    participant H as api.vaxx.link
+    participant V as shared.html / shared.js
+    actor R as Recipient
+    P->>I: Create health link
+    I->>I: allergyBundle() — build FHIR document
+    I->>I: Generate random 32-byte key; JOSE encrypts locally
+    I->>H: POST /api/shl
+    H-->>I: Link ID and management token
+    I->>H: POST encrypted JWE file with management token
+    H-->>I: Upload accepted
+    I->>I: Build SHL payload with URL, key and label
+    I-->>P: QR code containing viewer URL
+    R->>V: Open link / scan QR
+    V->>H: Request manifest and encrypted file
+    H-->>V: Encrypted document
+    V->>V: Decrypt locally with browser Web Crypto
+    V-->>R: Read-only allergy passport, including criticality
+```
+
+JOSE encrypts the document using JWE (alg=dir, enc=A256GCM). The public demo host receives the encrypted file, not the plaintext document or decryption key. The key is included in the SHL payload within the viewer URL fragment. The viewer downloads and decrypts the record locally and displays symptoms, dates, severity, status, category and recorded criticality.
+
+This is an allergy-only document, **not a complete International Patient Summary (IPS)** or a claim of validated IPS conformance. The receiver supports this app's single-file, unflagged demo links only. It is not a general-purpose SHL viewer.
+
+## 8. Changes to the starter app
+
+| Change | Why and effect |
+| --- | --- |
+| Allergy passport layout and icons | Makes recorded allergens easy to recognize and review |
+| Patient-scoped AllergyIntolerance search and category filters | Retrieves relevant allergy records rather than unrelated clinical data |
+| Reaction and status cards | Helps patients recall and communicate prior reactions, not simply the allergen name |
+| Explicit missing-data handling | Avoids misleading inference when a field is absent |
+| Two synthetic fixtures and restoration | Makes the demo reproducible after sandbox data resets |
+| Allergy-only encrypted QR sharing and custom viewer | Allows a recipient to review the complete recorded allergy details, including criticality |
+
+The starter app's static GitHub Pages architecture, SMART authorization flow and encrypted SMART Health Link mechanism are retained and adapted.
+
+### Main source files
+
+| File | Responsibility |
+| --- | --- |
+| [launch.html](launch.html) | Fixture validation, restoration, issuer creation and SMART authorization |
+| [index.html](index.html) | Welcome page, authorized FHIR retrieval, document preparation and sharing |
+| [allergy-ui.js](allergy-ui.js) | Shared rendering, category filters, status and missing-data formatting |
+| [shared.html](shared.html), [shared.js](shared.js) | Receiver interface, manifest retrieval, local decryption and rendering |
+| [passport.css](passport.css), [passport-icon.svg](passport-icon.svg) | Visual design |
+| [health.html](health.html) | Static hosting health check |
+
+## 9. Accurate and responsible data handling
+
+- **Synthetic data:** Only fictional test patients are used. No real medical records should be uploaded or shared through this prototype.
+- **Missing data:** Missing severity and dates are labeled Not recorded. If no reaction information exists, the page says No reaction details recorded. An empty allergy search does not mean that the patient has no allergies. Explicit negative statements are kept separate, as are historical and invalid entries.
+- **Clinical accuracy:** Confirmed and unconfirmed records remain distinct. The source category is preserved even when a sandbox category may be inaccurate. The app provides no diagnosis, treatment recommendations or inferred reaction severity.
+- **Secret protection:** The public client ID is not a secret. No client secret is needed in the browser application. The OAuth library obtains an access token at runtime for authorized FHIR requests. No real passwords, access tokens, management tokens or generated decryption keys are hard-coded into the reviewed application files. Do not commit credentials, tokens, generated keys, or live health links to the public repository. In submitted materials, never expose access tokens or management tokens; demonstrate QR sharing using fictional records only, not real patient links. The sandbox's simulated password is not a real patient credential.
+- **Sharing and sign-out:** A recipient holding the link can decrypt the snapshot, so it must be treated as sensitive even though the demo uses fictional data. Sign out clears the local SMART session; it does not revoke already created links. The shared snapshot is not automatically updated when the source record changes.
+- **Scope limits:** Proxy access, real EHR deployment, production security certification, complete IPS conformance and clinical decision support are outside this project's scope.
+
+## 10. Final acceptance testing
+
+Live GitHub Pages / SMART Sandbox tests performed on December 22, 2026, using the two synthetic patients. The rendered data were cross-checked against the committed synthetic fixtures.
+
+| Test | Result and evidence |
+| --- | --- |
+| Homepage and static hosting | Pass — Sign in, QR sharing description and Health check displayed; health page returned OK |
+| SMART patient list and authorization | Pass — both synthetic names and no unrelated patients appeared in the login list; both authorized successfully |
+| Morgan | Pass — 7 entries (2 medication, 2 food, 3 environment); medication filter showed 2 |
+| Ethan | Pass — 4 entries (1 medication, 2 food, 1 environment); food filter showed 2 |
+| Reaction and status display | Pass — recorded symptoms, severity, dates and confirmation matched the fixtures |
+| Missing data | Pass — Morgan's shrimp severity, house dust mite onset, tree pollen reaction details, and Ethan's grass pollen onset remained explicitly missing |
+| Sign-out and different patient | Pass — returned to homepage, then successfully signed in as the other patient without showing the previous record |
+| QR generation and recipient viewer | Pass — generated QR and opened its corresponding shared-passport link; decrypted all 7 Morgan entries even when sender filtered to medication |
+| Criticality in receiver | Pass — receiver kept recorded criticality, including Unable to assess, independently of reaction severity |
+| Automatic restoration logic | Pass (simulated) — complete fixture no write, missing patient and partial record restored, duplicate ID and failed write stopped authorization |
+| Secret-handling review | Reviewed current main application source and synthetic fixtures for runtime-only credentials and test data; not a full repository-history or professional security audit |
+
+The final live tests used existing sandbox fixtures; no public sandbox records were deliberately deleted. Conditional-create behavior had also been verified against the live sandbox on December 22. Physical phone-camera scanning, forced server reset, production deployment, and independent security conformance have not been tested in this acceptance run. The QR was generated and its corresponding viewer link tested end-to-end.
+
+## References
+
+- [FHIR R4 Patient](https://hl7.org/fhir/R4/patient.html)
+- [FHIR R4 AllergyIntolerance](https://hl7.org/fhir/R4/allergyintolerance.html)
+- [FHIR R4 HTTP and conditional create](https://hl7.org/fhir/R4/http.html)
+- [SMART App Launch](https://hl7.org/fhir/smart-app-launch/)
+- [SMART Health Links](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html)
