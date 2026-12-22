@@ -14,14 +14,17 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(1.8rem,4vw,2.7rem);line-height:1.15}h2{fo
 .identity{display:flex;gap:14px;flex-wrap:wrap;color:#385b64;font-size:.95rem;margin-top:10px}
 .button,button{font:inherit;font-weight:650;cursor:pointer;border:1px solid #d7e3e6;border-radius:10px;background:white;color:#183642;padding:11px 16px;min-height:44px;text-decoration:none;display:inline-block}.primary{background:#086b70;color:white;border-color:#086b70}
 button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #c07716;outline-offset:3px}a{color:#08656a}
-.actions,.filters{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 20px}.filters button[aria-pressed=true]{background:#086b70;color:white;border-color:#086b70}.filters button{padding:9px 13px}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.allergy{border:1px solid #d7e3e6;background:white;border-radius:16px;padding:19px;min-width:0;overflow-wrap:anywhere}
-.card-head{display:flex;align-items:center;gap:13px}.picture{width:64px;height:64px;flex:none;border-radius:16px;background:#e6f2ef;display:grid;place-items:center;font:32px/1 system-ui,sans-serif}.picture.medication{background:#eaf0fb}.picture.biologic{background:#f0eaf7}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 20px}
+.result-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:16px}.result-total{font-weight:750;color:#08656a;font-size:1rem;background:#e4f1ef;border-radius:12px;padding:9px 14px;margin:0}
+.cards{margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}.allergy{border:1px solid #d7e3e6;background:white;border-radius:16px;padding:19px;min-width:0;overflow-wrap:anywhere}
+.card-head{display:flex;align-items:center;gap:13px}.picture{width:64px;height:64px;flex:none;border-radius:16px;background:#e6f2ef;display:grid;place-items:center;font:32px/1 system-ui,sans-serif}
 .pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.pill{display:inline-block;font-size:.81rem;font-weight:650;padding:4px 9px;border-radius:999px;background:#eef2f3;color:#3b5660}.pill.confirmed{background:#dceee7;color:#175e43}.pill.caution,.pill.moderate{background:#fff0d6;color:#754b08}.pill.high,.pill.severe{background:#fce4e2;color:#922d27}
 .details{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:14px 0;font-size:.91rem}.details dt{color:#526976}.details dd{margin:0;font-weight:600}
 .reaction{border-top:1px solid #d7e3e6;padding-top:14px;margin-top:14px}.reaction h4{margin:0 0 8px;font-size:.92rem}.event{background:#f4f7f8;border-radius:10px;padding:11px;margin:8px 0}.event-top{display:flex;justify-content:space-between;gap:8px;align-items:start;flex-wrap:wrap}
 .notice{border-left:4px solid #b67519;background:#fff8e9;padding:12px 16px;border-radius:6px;margin:14px 0}.error{background:#fce9e7;color:#842820;border-radius:10px;padding:14px}
 .group{margin:24px 0}.group>h3{margin-bottom:12px}.share-layout{display:flex;gap:24px;flex-wrap:wrap;align-items:start}.share-layout>div:first-child{flex:1;min-width:240px}textarea{font:inherit;font-size:.85rem;width:100%;min-height:85px;padding:10px;border:1px solid #d7e3e6;border-radius:8px}#qr{background:white;padding:12px;max-width:100%;overflow:auto}#qr img,#qr canvas{max-width:100%;height:auto}footer{color:#526976;font-size:.85rem;padding:0 0 20px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.cards{grid-template-columns:1fr}.top,main{padding:16px}.panel{padding:17px}.identity{gap:8px}.picture{width:54px;height:54px;font-size:28px}}
 </style></head>
 <body><header><div class="top"><span>My Allergy Passport</span><a href="./" id="sign-out" hidden>Sign out</a></div></header>
@@ -30,21 +33,13 @@ button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,a:focus-visi
 <p id="loading" role="status">Loading your allergy passport…</p><p id="error" class="error" role="alert" hidden></p>
 <section id="record" hidden>
 <div class="panel hero"><div><p class="small">Patient information</p><h1 id="name"></h1><div id="identity" class="identity"></div></div><span class="pill">Sandbox test record</span></div>
-<section class="panel" aria-labelledby="allergy-heading"><h2 id="allergy-heading">Recorded allergies &amp; intolerances</h2><p class="sub">Browse your records by their recorded category. Review confirmation status and previous reactions.</p><p id="allergy-error" class="error" role="alert" hidden></p><p id="record-note" class="notice" hidden></p><div id="filters" class="filters" aria-label="Filter by allergy category"></div><p id="result-count" class="small" role="status"></p><div id="cards"></div></section>
-<section class="panel" aria-labelledby="share-heading"><div class="share-layout"><div><h2 id="share-heading">Share your allergy passport</h2><p>Generate a QR code for your recorded allergy information using a SMART Health Link.</p><p class="small">Demo only: the encrypted record is hosted on a public test service. Anyone with the link or QR code can access it. Do not use real patient information. The link is not a complete medical summary.</p><button id="share" class="primary" type="button" disabled>Create health link</button><p id="share-status" role="status"></p><label for="share-link" id="link-label" hidden>Health link</label><textarea id="share-link" hidden readonly></textarea></div><div id="qr" aria-label="QR code for the SMART Health Link" hidden></div></div></section>
+<section class="panel" aria-labelledby="allergy-heading"><div class="result-head"><div><h2 id="allergy-heading">Recorded allergies &amp; intolerances</h2><p class="sub">Review each recorded allergen, its confirmation status and any past reactions.</p></div><p id="result-count" class="result-total" role="status" hidden></p></div><p id="allergy-error" class="error" role="alert" hidden></p><p id="record-note" class="notice" hidden></p><div id="cards"></div></section>
+<section class="panel" aria-labelledby="share-heading"><div class="share-layout"><div><h2 id="share-heading">Share your allergy passport</h2><p>Generate a QR code for your recorded allergy information using a SMART Health Link.</p><p class="small">Demo only: the encrypted record is hosted on a public test service. Anyone with the link or QR code can access it. Do not use real patient information. The link is not a complete medical summary. The original records are shared as received; sandbox category values may be inaccurate.</p><button id="share" class="primary" type="button" disabled>Create health link</button><p id="share-status" role="status"></p><label for="share-link" id="link-label" hidden>Health link</label><textarea id="share-link" hidden readonly></textarea></div><div id="qr" aria-label="QR code for the SMART Health Link" hidden></div></div></section>
 </section><footer>Educational prototype · Displays recorded information, not a diagnosis or treatment recommendation.</footer></main>
 <script>
 var params = new URLSearchParams(location.search);
 var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
 var summary = null;
-var selectedCategory = "all";
-var categories = [
-  {key:"food", label:"Food", icon:"🍽️"},
-  {key:"medication", label:"Medication", icon:"💊"},
-  {key:"environment", label:"Environment", icon:"🌿"},
-  {key:"biologic", label:"Biologic products", icon:"💉"},
-  {key:"other", label:"Unclassified", icon:"📋"}
-];
 // Find a page element by its ID.
 function byId(id) { return document.getElementById(id); }
 // Read a human-readable name from a FHIR CodeableConcept.
@@ -62,13 +57,6 @@ function statusCode(concept, system) {
     return c && c.system === "http://terminology.hl7.org/CodeSystem/allergyintolerance-" + system;
   });
   return coding ? coding.code : "";
-}
-// Use every recorded category, without guessing or reclassifying.
-function recordCategories(item) {
-  var values = Array.isArray(item.category) ? item.category : [];
-  var keys = categories.filter(function (c) { return c.key !== "other" && values.includes(c.key); }).map(function (c) { return c.key; });
-  if (!keys.length || values.some(function (v) { return !keys.includes(v); })) keys.push("other");
-  return keys;
 }
 // Read the substance name; use a recorded reaction substance when the main code is missing.
 function allergenName(item) {
@@ -92,21 +80,20 @@ function words(value) {
   if (!value) return "Not recorded";
   return value.charAt(0).toUpperCase() + value.slice(1).replace(/-/g," ");
 }
-// Use local illustrative pictograms, falling back to the recorded category.
-function pictureFor(item, category) {
+// Choose an illustrative icon from the recorded substance name, not its category.
+function pictureFor(item) {
   if (negativeStatement(item)) return "📋";
   var name = allergenName(item).toLowerCase();
-  if (category === "food") {
-    var pictures = [[/peanut/,"🥜"],[/cashew|walnut|almond|tree nut|hazelnut|pecan|pistachio/,"🌰"],[/egg/,"🥚"],[/milk|dairy/,"🥛"],[/shrimp|shellfish|crab|lobster/,"🦐"],[/fish/,"🐟"],[/wheat|gluten/,"🌾"],[/soy/,"🫘"],[/sesame/,"🌱"]];
-    var match = pictures.find(function (p) { return p[0].test(name); });
-    if (match) return match[1];
-  }
-  if (category === "environment") {
-    if (/latex/.test(name)) return "🧤";
-    if (/pollen|grass|tree/.test(name)) return "🌾";
-    if (/animal|dander|cat|dog/.test(name)) return "🐾";
-  }
-  return categories.find(function (c) {return c.key === category;}).icon;
+  var pictures = [
+    [/peanut/,"🥜"], [/\b(?:nut|nuts|cashew|walnut|almond|hazelnut|pecan|pistachio)\b/,"🌰"],
+    [/\beggs?\b/,"🥚"], [/milk|dairy/,"🥛"], [/shrimp|shellfish|crab|lobster/,"🦐"],
+    [/\bfish\b/,"🐟"], [/wheat|gluten/,"🌾"], [/soy/,"🫘"], [/sesame/,"🌱"],
+    [/bee venom/,"🐝"], [/latex/,"🧤"], [/dust mite/,"🔬"], [/mould|mold/,"🧫"],
+    [/tree pollen/,"🌳"], [/grass pollen/,"🌿"], [/pollen/,"🌼"], [/animal|dander/,"🐾"],
+    [/penicillin|amoxicillin|nafcillin|dicloxacillin|piperacillin|sulfonamide|etanercept/,"💊"]
+  ];
+  var match = pictures.find(function (p) { return p[0].test(name); });
+  return match ? match[1] : "📋";
 }
 // Make a page element with plain text, never render untrusted FHIR text as HTML.
 function element(tag, text, className) {
@@ -144,15 +131,12 @@ function formatRecordDate(value) {
 }
 // Display the allergy status and every reaction with its own severity and date.
 function renderCard(item) {
-  var keys = recordCategories(item);
   var card = element("article",null,"allergy");
   var head = element("div",null,"card-head");
-  var icon = element("span",pictureFor(item,keys[0]),"picture "+keys[0]);
+  var icon = element("span",pictureFor(item),"picture");
   icon.setAttribute("aria-hidden","true");
   var title = element("div");
-  title.append(element("h3",allergenName(item)),element("p",keys.map(function (key) {
-    return categories.find(function(c){return c.key===key;}).label;
-  }).join(" · "),"small"));
+  title.append(element("h3",allergenName(item)));
   head.append(icon,title);card.append(head);
   var clinical = statusCode(item.clinicalStatus,"clinical");
   var verification = statusCode(item.verificationStatus,"verification");
@@ -164,45 +148,46 @@ function renderCard(item) {
   if (item.type) pills.append(element("span",words(item.type),"pill"));
   card.append(pills);
   var details = element("dl",null,"details");
-  details.append(element("dt","Recorded criticality"),element("dd",words(item.criticality)),
-    element("dt","Record date"),element("dd",formatRecordDate(item.recordedDate)));
-  card.append(details);
+  if (item.criticality) details.append(element("dt","Recorded criticality"),element("dd",words(item.criticality)));
+  if (formatRecordDate(item.recordedDate) !== "Not recorded") details.append(element("dt","Record date"),element("dd",formatRecordDate(item.recordedDate)));
+  if (details.childElementCount) card.append(details);
   var section = element("div",null,"reaction");
   section.append(element("h4","Previous reactions"));
   var reactions = Array.isArray(item.reaction) ? item.reaction : [];
-  if (!reactions.length) section.append(element("p","No reaction details recorded.","small"));
+  // Hide this entire area when no recorded reaction details are available.
+  reactions = reactions.filter(function(r) {
+    return r && ((r.manifestation || []).some(function(m){return !!codeText(m);}) || r.severity || r.onset || codeText(r.substance));
+  });
   reactions.forEach(function (r) {
     var event = element("div",null,"event");
     var row = element("div",null,"event-top");
     var manifestations = (r.manifestation || []).map(codeText).filter(Boolean);
-    row.append(element("strong",manifestations.join("; ") || "Reaction not recorded"),
-      element("span",r.severity ? words(r.severity) : "Severity not recorded","pill "+(["severe","moderate"].includes(r.severity)?r.severity:"")));
-    event.append(row,element("p","Reaction date: "+formatRecordDate(r.onset),"small"));
+    if (manifestations.length) row.append(element("strong",manifestations.join("; ")));
+    if (r.severity) row.append(element("span","Severity: "+words(r.severity),"pill "+(["severe","moderate"].includes(r.severity)?r.severity:"")));
+    if (row.childElementCount) event.append(row);
+    if (formatRecordDate(r.onset) !== "Not recorded") event.append(element("p","Reaction date: "+formatRecordDate(r.onset),"small"));
     if (r.substance) event.append(element("p","Reaction substance: "+(codeText(r.substance)||"Not recorded"),"small"));
     section.append(event);
   });
-  card.append(section);
+  if (reactions.length) card.append(section);
   return card;
 }
-// Count and filter records by their recorded category.
-function renderFilters() {
-  var holder=byId("filters");holder.textContent="";
-  [{key:"all",label:"All records"}].concat(categories).forEach(function(c){
-    var count=summary.allergies.filter(function(item){return c.key==="all"||recordCategories(item).includes(c.key);}).length;
-    var button=element("button",c.label+" ("+count+")");button.type="button";button.setAttribute("aria-pressed",String(selectedCategory===c.key));
-    button.addEventListener("click",function(){selectedCategory=c.key;renderFilters();renderRecords();byId("filters").querySelector('[aria-pressed="true"]').focus();});holder.append(button);
-  });
-}
-// Display filtered cards, keeping active records separate from other records.
+// Show all records without category filters. Keep non-active records visibly separate.
 function renderRecords() {
-  var list=summary.allergies.filter(function(item){return selectedCategory==="all"||recordCategories(item).includes(selectedCategory);});
+  var list=summary.allergies;
   var holder=byId("cards");holder.textContent="";
-  byId("result-count").textContent=list.length+" record"+(list.length===1?"":"s")+" shown";
-  if(!list.length){holder.append(element("p",summary.allergies.length?"No matching records in this category.":"No allergy records were returned by the sandbox. This does not mean there are no allergies.","notice"));return;}
-  [{title:"Active records",items:list.filter(currentRecord)},{title:"Historical, negative or other records",items:list.filter(function(item){return !currentRecord(item);})}].forEach(function(group){
+  byId("result-count").textContent=list.length+" recorded entr"+(list.length===1?"y":"ies");
+  byId("result-count").hidden=false;
+  if(!list.length){holder.append(element("p","No allergy records were returned by the sandbox. This does not mean there are no allergies.","notice"));return;}
+  var active=list.filter(currentRecord);
+  var other=list.filter(function(item){return !currentRecord(item);});
+  [{title:"Active records",items:active},{title:"Historical, negative or other records",items:other}].forEach(function(group){
     if(!group.items.length)return;
-    var section=element("section",null,"group");section.append(element("h3",group.title));
-    var grid=element("div",null,"cards");group.items.forEach(function(item){grid.append(renderCard(item));});section.append(grid);holder.append(section);
+    var section=element("section",null,"group");
+    if(other.length)section.append(element("h3",group.title));
+    var grid=element("div",null,"cards");
+    group.items.forEach(function(item){grid.append(renderCard(item));});
+    section.append(grid);holder.append(section);
   });
 }
 // Request only the authorized patient's allergies, including subsequent pages.
@@ -231,7 +216,7 @@ async function loadRecord(client) {
       byId("record-note").textContent="This record includes both active entries and a negative allergy statement. These recorded statements may need clarification.";
       byId("record-note").hidden=false;
     }
-    renderFilters();renderRecords();byId("share").disabled=!summary.canShare;
+    renderRecords();byId("share").disabled=!summary.canShare;
     if(!summary.canShare)byId("share-status").textContent="Sharing is available only in the SMART Health IT test environment.";
   }catch(error){byId("allergy-error").textContent="We could not retrieve your allergy records. Please sign in again or try later.";byId("allergy-error").hidden=false;}
   finally{byId("loading").hidden=true;}
