@@ -14,10 +14,14 @@
     <section class="panel" aria-labelledby="heading">
       <h1 id="heading">Choose a demo patient</h1>
       <p class="sub">Choose a fictional patient. The app checks and restores missing demo data before SMART sign-in.</p>
-      <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));">
-        <article class="allergy"><h2>Morgan Bennett</h2><p class="sub">Adult · 7 test allergy records</p><button class="primary" type="button" id="adult">Sign in as Morgan</button></article>
-        <article class="allergy"><h2>Ethan Parker</h2><p class="sub">Child · 4 test allergy records</p><button class="primary" type="button" id="child">Sign in as Ethan</button></article>
-      </div>
+      <form id="demo-sign-in" style="display:grid;gap:12px;max-width:420px;margin:24px 0;">
+        <label for="demo-patient" style="font-weight:650;">Patient</label>
+        <select id="demo-patient" name="patient" required style="width:100%;min-height:48px;padding:10px 14px;border:1px solid #9db4ba;border-radius:10px;background:#fff;color:#183642;font:inherit;">
+          <option value="allergy-passport-demo-adult-v1">Morgan Bennett (Adult)</option>
+          <option value="allergy-passport-demo-child-v1">Ethan Parker (Child)</option>
+        </select>
+        <button class="primary" type="submit" id="sign-in">Sign in</button>
+      </form>
       <p id="status" role="status"></p>
       <p id="error" class="error" role="alert" hidden></p>
       <p class="small">Synthetic educational records only.</p>
@@ -148,11 +152,11 @@
         iss: sandboxIss
       });
     }
-    var adult = document.getElementById("adult");
-    var child = document.getElementById("child");
+    var patientSelect = document.getElementById("demo-patient");
+    var signInButton = document.getElementById("sign-in");
     async function choosePatient(value) {
-      adult.disabled = true;
-      child.disabled = true;
+      patientSelect.disabled = true;
+      signInButton.disabled = true;
       document.getElementById("error").hidden = true;
       document.getElementById("status").textContent = "Checking synthetic demo data…";
       try {
@@ -161,12 +165,14 @@
         document.getElementById("status").textContent = "";
         document.getElementById("error").textContent = error.message || String(error);
         document.getElementById("error").hidden = false;
-        adult.disabled = false;
-        child.disabled = false;
+        patientSelect.disabled = false;
+        signInButton.disabled = false;
       }
     }
-    adult.addEventListener("click",function () { choosePatient("allergy-passport-demo-adult-v1"); });
-    child.addEventListener("click",function () { choosePatient("allergy-passport-demo-child-v1"); });
+    document.getElementById("demo-sign-in").addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!signInButton.disabled) choosePatient(patientSelect.value);
+    });
   </script>
 </body>
 </html>
