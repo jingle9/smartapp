@@ -4,9 +4,9 @@ A patient-facing SMART on FHIR educational prototype built from the starter app.
 
 ## Launch
 
-1. Open https://jingle9.github.io/smartapp/ and select **Sign in with a demo patient** (or open https://jingle9.github.io/smartapp/launch.html).
+1. Open https://jingle9.github.io/smartapp/ and select one of the two demo patient buttons (or open https://jingle9.github.io/smartapp/launch.html to use the fallback dropdown).
 2. Choose Morgan Bennett (adult, seven allergies: two medication, two food, three environment) or Ethan Parker (child, four allergies: one medication, two food, one environment). Each fictional patient has a stable fixture identifier. Before SMART sign-in, the app checks the selected fixture's Patient and AllergyIntolerance identifiers, restores missing synthetic records automatically if needed, verifies completeness, then discovers the current sandbox patient ID. For the main demonstration, Morgan alone is sufficient. Ethan is an additional synthetic test case, not a caregiver proxy authorization scenario.
-3. Review the allergy cards. Dates display only the recorded date portion, without modifying the original data.
+3. Complete the SMART Sandbox Patient Login, then review the allergy cards. Dates display only the recorded date portion, without modifying the original data.
 4. Review the recorded allergens, status and available reactions, and select **Create health link** if you want to test sharing.
 5. Sign out before changing patients. Use only synthetic data.
 
