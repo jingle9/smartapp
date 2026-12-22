@@ -105,7 +105,8 @@ function renderCard(item) {
     element("span","Confirmation: "+words(verification),"pill "+(verification==="confirmed"?"confirmed":verification==="unconfirmed"||verification==="presumed"?"caution":"")));
   if (negativeStatement(item)) pills.append(element("span","Negative statement","pill caution"));
   if (verification==="entered-in-error") pills.append(element("span","Invalid record","pill caution"));
-  if (item.type) pills.append(element("span",words(item.type),"pill"));
+  // Allergy is implicit in this view; distinguish intolerance when explicitly recorded.
+  if (item.type && item.type !== "allergy") pills.append(element("span",words(item.type),"pill"));
   card.append(pills);
   var details = element("dl",null,"details");
   if (item.criticality) details.append(element("dt","Recorded criticality"),element("dd",words(item.criticality)));
