@@ -1,0 +1,566 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:2258de26-c164-5b4d-8ac6-ef1965051ed8",
+      "resource": {
+        "resourceType": "Patient",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://jingle9.github.io/smartapp/test-fixtures",
+              "code": "synthetic-demo",
+              "display": "Fictional patient for educational demonstration"
+            }
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://jingle9.github.io/smartapp/test-fixtures",
+            "value": "allergy-passport-demo-adult-v1"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "use": "official",
+            "family": "AllergyDemo",
+            "given": [
+              "Morgan"
+            ]
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1988-06-14"
+      },
+      "request": {
+        "method": "POST",
+        "url": "Patient",
+        "ifNoneExist": "identifier=https%3A%2F%2Fjingle9.github.io%2Fsmartapp%2Ftest-fixtures%7Callergy-passport-demo-adult-v1"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:c7b33598-5bb4-542e-9a0b-0d8393c6fcdc",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://jingle9.github.io/smartapp/test-fixtures",
+              "code": "synthetic-demo",
+              "display": "Fictional patient for educational demonstration"
+            }
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://jingle9.github.io/smartapp/test-fixtures",
+            "value": "allergy-passport-demo-adult-v1-amoxicillin"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "type": "allergy",
+        "category": [
+          "medication"
+        ],
+        "criticality": "high",
+        "code": {
+          "text": "Amoxicillin"
+        },
+        "patient": {
+          "reference": "urn:uuid:2258de26-c164-5b4d-8ac6-ef1965051ed8"
+        },
+        "recordedDate": "2018-04-13",
+        "reaction": [
+          {
+            "manifestation": [
+              {
+                "text": "Anaphylaxis"
+              },
+              {
+                "text": "Generalized hives"
+              },
+              {
+                "text": "Lip swelling"
+              },
+              {
+                "text": "Wheezing"
+              }
+            ],
+            "severity": "severe",
+            "description": "Within 30 minutes of oral amoxicillin, developed generalized hives, lip swelling and wheezing. Anaphylaxis documented in emergency care.",
+            "onset": "2018-04-12"
+          }
+        ],
+        "note": [
+          {
+            "text": "Fictional educational test record; not real patient information."
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "AllergyIntolerance",
+        "ifNoneExist": "identifier=https%3A%2F%2Fjingle9.github.io%2Fsmartapp%2Ftest-fixtures%7Callergy-passport-demo-adult-v1-amoxicillin"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:d4554e0c-c312-51bb-8762-dab2519abd4c",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://jingle9.github.io/smartapp/test-fixtures",
+              "code": "synthetic-demo",
+              "display": "Fictional patient for educational demonstration"
+            }
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://jingle9.github.io/smartapp/test-fixtures",
+            "value": "allergy-passport-demo-adult-v1-tmp-smx"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "unconfirmed"
+            }
+          ]
+        },
+        "type": "allergy",
+        "category": [
+          "medication"
+        ],
+        "criticality": "unable-to-assess",
+        "code": {
+          "text": "Sulfamethoxazole / trimethoprim (Bactrim)"
+        },
+        "patient": {
+          "reference": "urn:uuid:2258de26-c164-5b4d-8ac6-ef1965051ed8"
+        },
+        "recordedDate": "2022-07-19",
+        "reaction": [
+          {
+            "manifestation": [
+              {
+                "text": "Pruritic maculopapular rash"
+              }
+            ],
+            "severity": "moderate",
+            "description": "Reported widespread itchy rash after several days of treatment. No mucosal lesions or respiratory symptoms reported; allergy not formally confirmed.",
+            "onset": "2022-07-18"
+          }
+        ],
+        "note": [
+          {
+            "text": "Fictional educational test record; not real patient information."
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "AllergyIntolerance",
+        "ifNoneExist": "identifier=https%3A%2F%2Fjingle9.github.io%2Fsmartapp%2Ftest-fixtures%7Callergy-passport-demo-adult-v1-tmp-smx"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7757147c-8a2f-588e-a190-1ebf5e529a38",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://jingle9.github.io/smartapp/test-fixtures",
+              "code": "synthetic-demo",
+              "display": "Fictional patient for educational demonstration"
+            }
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://jingle9.github.io/smartapp/test-fixtures",
+            "value": "allergy-passport-demo-adult-v1-peanut"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "type": "allergy",
+        "category": [
+          "food"
+        ],
+        "criticality": "high",
+        "code": {
+          "text": "Peanut"
+        },
+        "patient": {
+          "reference": "urn:uuid:2258de26-c164-5b4d-8ac6-ef1965051ed8"
+        },
+        "recordedDate": "2011-08-10",
+        "reaction": [
+          {
+            "manifestation": [
+              {
+                "text": "Generalized hives"
+              },
+              {
+                "text": "Lip swelling"
+              }
+            ],
+            "severity": "moderate",
+            "description": "Hives and lip swelling shortly after eating peanuts; subsequently assessed by an allergist.",
+            "onset": "2011-08-09"
+          }
+        ],
+        "note": [
+          {
+            "text": "Fictional educational test record; not real patient information."
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "AllergyIntolerance",
+        "ifNoneExist": "identifier=https%3A%2F%2Fjingle9.github.io%2Fsmartapp%2Ftest-fixtures%7Callergy-passport-demo-adult-v1-peanut"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:dca2abec-ec5b-595f-b281-6759ad5a50a7",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://jingle9.github.io/smartapp/test-fixtures",
+              "code": "synthetic-demo",
+              "display": "Fictional patient for educational demonstration"
+            }
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://jingle9.github.io/smartapp/test-fixtures",
+            "value": "allergy-passport-demo-adult-v1-shrimp"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "type": "allergy",
+        "category": [
+          "food"
+        ],
+        "criticality": "high",
+        "code": {
+          "text": "Shrimp"
+        },
+        "patient": {
+          "reference": "urn:uuid:2258de26-c164-5b4d-8ac6-ef1965051ed8"
+        },
+        "recordedDate": "2019-06-24",
+        "reaction": [
+          {
+            "manifestation": [
+              {
+                "text": "Hives"
+              },
+              {
+                "text": "Lip swelling"
+              }
+            ],
+            "severity": "moderate",
+            "description": "Hives and lip swelling shortly after eating shrimp; subsequently assessed by an allergist.",
+            "onset": "2019-06-22"
+          }
+        ],
+        "note": [
+          {
+            "text": "Fictional educational test record; not real patient information."
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "AllergyIntolerance",
+        "ifNoneExist": "identifier=https%3A%2F%2Fjingle9.github.io%2Fsmartapp%2Ftest-fixtures%7Callergy-passport-demo-adult-v1-shrimp"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:18455fca-5ff2-5892-8899-c6f02ebce232",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://jingle9.github.io/smartapp/test-fixtures",
+              "code": "synthetic-demo",
+              "display": "Fictional patient for educational demonstration"
+            }
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://jingle9.github.io/smartapp/test-fixtures",
+            "value": "allergy-passport-demo-adult-v1-dust-mite"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "type": "allergy",
+        "category": [
+          "environment"
+        ],
+        "criticality": "low",
+        "code": {
+          "text": "House dust mite"
+        },
+        "patient": {
+          "reference": "urn:uuid:2258de26-c164-5b4d-8ac6-ef1965051ed8"
+        },
+        "recordedDate": "2020-05-10",
+        "reaction": [
+          {
+            "manifestation": [
+              {
+                "text": "Sneezing"
+              },
+              {
+                "text": "Runny nose"
+              }
+            ],
+            "severity": "mild",
+            "description": "Recurrent nasal symptoms when exposed to house dust; clinical history and allergy evaluation consistent with dust mite allergy."
+          }
+        ],
+        "note": [
+          {
+            "text": "Fictional educational test record; not real patient information."
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "AllergyIntolerance",
+        "ifNoneExist": "identifier=https%3A%2F%2Fjingle9.github.io%2Fsmartapp%2Ftest-fixtures%7Callergy-passport-demo-adult-v1-dust-mite"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:27552987-abb9-5b75-8bfb-179f170fd615",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://jingle9.github.io/smartapp/test-fixtures",
+              "code": "synthetic-demo",
+              "display": "Fictional patient for educational demonstration"
+            }
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://jingle9.github.io/smartapp/test-fixtures",
+            "value": "allergy-passport-demo-adult-v1-cat"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "type": "allergy",
+        "category": [
+          "environment"
+        ],
+        "criticality": "low",
+        "code": {
+          "text": "Cat dander"
+        },
+        "patient": {
+          "reference": "urn:uuid:2258de26-c164-5b4d-8ac6-ef1965051ed8"
+        },
+        "recordedDate": "2021-11-29",
+        "reaction": [
+          {
+            "manifestation": [
+              {
+                "text": "Itchy eyes"
+              },
+              {
+                "text": "Sneezing"
+              }
+            ],
+            "severity": "mild",
+            "description": "Itchy eyes and sneezing after visiting a home with cats.",
+            "onset": "2021-11-23"
+          }
+        ],
+        "note": [
+          {
+            "text": "Fictional educational test record; not real patient information."
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "AllergyIntolerance",
+        "ifNoneExist": "identifier=https%3A%2F%2Fjingle9.github.io%2Fsmartapp%2Ftest-fixtures%7Callergy-passport-demo-adult-v1-cat"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:9617c2dd-f4b1-5e16-8285-155656d4edba",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://jingle9.github.io/smartapp/test-fixtures",
+              "code": "synthetic-demo",
+              "display": "Fictional patient for educational demonstration"
+            }
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://jingle9.github.io/smartapp/test-fixtures",
+            "value": "allergy-passport-demo-adult-v1-tree-pollen"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "type": "allergy",
+        "category": [
+          "environment"
+        ],
+        "criticality": "low",
+        "code": {
+          "text": "Tree pollen"
+        },
+        "patient": {
+          "reference": "urn:uuid:2258de26-c164-5b4d-8ac6-ef1965051ed8"
+        },
+        "recordedDate": "2023-04-15",
+        "reaction": [
+          {
+            "manifestation": [
+              {
+                "text": "Sneezing"
+              },
+              {
+                "text": "Nasal congestion"
+              },
+              {
+                "text": "Watery eyes"
+              }
+            ],
+            "severity": "mild",
+            "description": "Recurrent springtime symptoms consistent with seasonal allergic rhinitis."
+          }
+        ],
+        "note": [
+          {
+            "text": "Fictional educational test record; not real patient information."
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "AllergyIntolerance",
+        "ifNoneExist": "identifier=https%3A%2F%2Fjingle9.github.io%2Fsmartapp%2Ftest-fixtures%7Callergy-passport-demo-adult-v1-tree-pollen"
+      }
+    }
+  ]
+}
