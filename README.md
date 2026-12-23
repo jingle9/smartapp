@@ -276,3 +276,16 @@ The final live tests used existing sandbox fixtures; no public sandbox records w
 - [FHIR R4 HTTP and conditional create](https://hl7.org/fhir/R4/http.html)
 - [SMART App Launch](https://hl7.org/fhir/smart-app-launch/)
 - [SMART Health Links](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html)
+
+## HL7 Break the Code Credential Mapping
+
+The following index maps the Fall 2026 credential requirements to the relevant sections of this technical documentation. For setup and verification, see [Reproducible launch instructions](#2-reproducible-launch-instructions) and [Final acceptance testing](#10-final-acceptance-testing).
+
+| Credential requirement | README sections |
+| --- | --- |
+| Requirement 1: Working app and clear purpose | [Purpose and intended users](#1-purpose-and-intended-users); [Changes to the starter app](#8-changes-to-the-starter-app) |
+| Requirement 2: FHIR data retrieval and use | [FHIR resources and relationships](#3-fhir-resources-and-relationships); [FHIR API requests and JSON responses](#5-fhir-api-requests-and-json-responses) |
+| Requirement 3: SMART workflow and settings | [SMART authorization and configuration](#4-smart-authorization-and-configuration) |
+| Requirement 4: Accurate and understandable information | [FHIR resources and relationships](#3-fhir-resources-and-relationships); [Accurate and responsible data handling](#9-accurate-and-responsible-data-handling) |
+| Requirement 5: Responsible development | [Synthetic test data and automatic restoration](#6-synthetic-test-data-and-automatic-restoration); [Accurate and responsible data handling](#9-accurate-and-responsible-data-handling) |
+| Requirement 6: Kill the Clipboard | [SMART Health Link and QR code sharing](#7-smart-health-link-and-qr-code-sharing); [Accurate and responsible data handling](#9-accurate-and-responsible-data-handling) |
