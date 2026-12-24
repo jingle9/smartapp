@@ -13,18 +13,19 @@
 
 ## 1. Launch instructions
 
-1. Open the live app and click **Sign in**. The app checks and, if necessary, restores the two synthetic demo patients before starting SMART sign-in.
-2. On the SMART Health IT R4 sandbox login page, choose **Morgan Bennett**, enter a demo password, click **Login**, then **Approve**.
-3. Confirm that 7 allergy records appear. Select **Medication** to see 2 records, then **All records** to restore the full list.
-4. Click **Create health link** and **Open shared passport**, or scan the QR code. The shared view includes all available valid allergy records, regardless of the selected filter.
-5. Sign out before repeating with **Ethan Parker**, the child demo patient.
+The app uses Patient Standalone Launch with the SMART Health IT R4 sandbox. No manual configuration is needed.
+
+1. Open the [live app](https://jingle9.github.io/smartapp/) and click **Sign in**. Wait for the **Patient Login** page.
+2. Choose **Morgan Bennett** (adult), enter a demo password, and click **Login**.
+3. On the **Authorize App Launch** page, click **Approve**. The app opens Morgan's allergy record with 7 entries.
+4. Select **Medication**, **Food**, or **Environment** to filter the records. Select **All records** to return to the full list.
+5. Click **Create health link**. Scan the QR code or click **Open shared passport** to view the shared allergy record.
+6. Click **Sign out** to return to the homepage. Repeat the steps with **Ethan Parker** (child) to view the pediatric example.
 
 | Demo patient | Total | Medication | Food | Environment |
 | --- | ---: | ---: | ---: | ---: |
 | Morgan Bennett (adult) | 7 | 2 | 2 | 3 |
 | Ethan Parker (child) | 4 | 1 | 2 | 1 |
-
-No launcher setup is needed; settings are in `launch.html`. GitHub Pages serves the main branch from the repository root with no build step or separate application backend. The Health check page verifies static hosting.
 
 The launch, allergy display and category filters were tested using both synthetic demo patients. QR generation and opening the shared-passport viewer were tested with Morgan Bennett.
 
@@ -192,6 +193,10 @@ The public demo server receives the encrypted file, not the plaintext or key. Th
 | [passport.css](passport.css), [passport-icon.svg](passport-icon.svg) | Visual design |
 | [health.html](health.html) | Static hosting check |
 | `.nojekyll` | Serve files unchanged on GitHub Pages |
+
+### Deployment
+
+GitHub Pages serves the main branch from the repository root with no build step or separate application backend. The Health check page verifies static hosting.
 
 ### Dependencies
 
