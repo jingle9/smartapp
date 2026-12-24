@@ -2,9 +2,12 @@
 
 **A patient-facing SMART on FHIR application for viewing and sharing recorded allergy information.**
 
-[Launch the app](https://jingle9.github.io/smartapp/) · [Source repository](https://github.com/jingle9/smartapp) · [Static hosting health check](https://jingle9.github.io/smartapp/health.html)
+- **Live app:** <https://jingle9.github.io/smartapp/>
+- **Source repository:** <https://github.com/jingle9/smartapp>
+- **Patient sign-in:** <https://jingle9.github.io/smartapp/launch.html>
+- **Health check:** <https://jingle9.github.io/smartapp/health.html>
 
-> Educational prototype using fictional SMART Health IT sandbox patients only. Do not use real patient data. This app displays recorded information; it does not diagnose allergies or predict reaction severity.
+> Educational prototype using synthetic SMART Health IT sandbox data only.
 
 ### Application preview
 
