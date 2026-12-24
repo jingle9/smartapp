@@ -30,7 +30,7 @@ For the child demo, sign out and repeat with **Ethan Parker** (4 recorded entrie
 
 Patients may need to recall the name of a medication or food that caused a reaction, describe their previous symptoms, and share that information with healthcare professionals. My Allergy Passport brings recorded allergies and intolerances into one readable view and provides a QR code for sharing an encrypted allergy-only record.
 
-The intended user is a patient viewing their own authorized record. The two fictional patients demonstrate adult and pediatric records independently; caregiver proxy access is not implemented.
+The intended user is a patient viewing their own authorized record. The two fictional patients demonstrate adult and pediatric records independently; caregiver proxy access is not implemented due to limitations of the SMART Health IT sandbox's patient standalone launch workflow.
 
 ### Main features
 
@@ -208,7 +208,7 @@ This mechanism is sandbox-specific and does not require a scheduled job or manua
 
 ## 7. SMART Health Link and QR code sharing
 
-The sharing feature supports the **Kill the Clipboard** initiative by allowing patients to share recorded allergies and reactions with healthcare professionals via a QR code instead of repeatedly typing the same information into intake forms. In the pediatric demo, a parent can sign in using the child's demo account and share the child's recorded allergies with a school, daycare center, or after-school program. Access through a parent's own account is not supported because caregiver proxy access is not implemented.
+The sharing feature supports the **Kill the Clipboard** initiative by allowing patients to share recorded allergies and reactions with healthcare professionals via a QR code instead of repeatedly typing the same information into intake forms. In the pediatric demo, a parent can sign in using the child's demo account and share the child's recorded allergies with a school, daycare center, or after-school program. Access through a parent's own account is not supported due to the proxy-access limitations of the SMART Health IT sandbox's patient standalone launch workflow.
 
 An explicit click on Create health link calls createHealthLink() in index.html. The app builds an allergy-only FHIR document Bundle containing Composition, Patient and AllergyIntolerance entries. Composition references the included Patient and allergy entries. The patient's allergy records are copied, references are updated for the document, and entries marked entered-in-error are excluded. The share includes all available records, regardless of the currently selected display filter.
 
