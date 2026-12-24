@@ -56,7 +56,17 @@ The intended user is a patient viewing their own authorized record. The two fict
 
 Morgan is sufficient for the main demonstration. Ethan is an additional independent test case.
 
-The app is hosted on GitHub Pages from the main branch, repository root. No build step or separate application backend is required. The **Health check** page verifies static hosting only, not the availability of external FHIR or SHL services. Dependencies include fhirclient 3.0.1, qrcodejs 1.0.0, and JOSE 4.15.5.
+### Deployment
+
+The app is hosted on GitHub Pages from the main branch, repository root. No build step or separate application backend is required. The **Health check** page verifies static hosting.
+
+### Dependencies
+
+- FHIR Client Library (fhirclient 3.0.1) — SMART authorization and FHIR API requests.
+- QRCode.js (qrcodejs 1.0.0) — QR code generation.
+- JOSE (4.15.5) — FHIR document encryption for sharing.
+
+The app connects to a FHIR R4 sandbox; the library version numbers above are independent of the FHIR standard version.
 
 ## 3. FHIR resources and relationships
 
