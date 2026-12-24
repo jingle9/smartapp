@@ -6,6 +6,12 @@
 
 > Educational prototype using fictional SMART Health IT sandbox patients only. Do not use real patient data. This app displays recorded information; it does not diagnose allergies or predict reaction severity.
 
+### Application preview
+
+![My Allergy Passport welcome page, including Sign in and Health check](docs/screenshots/homepage.webp)
+
+*Welcome page of the live educational app.*
+
 ## Quick start
 
 Open the [live app](https://jingle9.github.io/smartapp/) and try the following with the SMART Health IT R4 sandbox:
@@ -258,6 +264,11 @@ The starter app's static GitHub Pages architecture, SMART authorization flow and
 
 - **Synthetic data:** Only fictional test patients are used. No real medical records should be uploaded or shared through this prototype.
 - **Missing data:** Missing severity and dates are labeled **Not recorded**. If no reaction information exists, the page says **No reaction details recorded.**
+  
+  ![Synthetic allergy cards illustrating missing severity, reaction date, and reaction details](docs/screenshots/missing-information.webp)
+
+  *Examples from Morgan Bennett's synthetic record: shrimp severity, house dust mite reaction date, and tree pollen reaction details are not recorded.*
+
 - **Empty results vs. failed requests:** A successful search returning zero records displays **No allergy records are available. This does not mean there are no allergies.** If an allergy request fails, the app retains the patient's basic information and displays **We could not retrieve your allergy records. Please sign in again or try later.** It does not present a failed request as an empty allergy list or enable sharing of unavailable records.
 - **Record coverage:** Only retrieved Patient and AllergyIntolerance data are displayed. Explicit negative statements, historical and invalid entries remain separate from current allergy records. The app does not infer that missing information establishes absence of an allergy.
 - **Clinical accuracy:** Confirmed and unconfirmed records remain distinct. The source category is preserved even when a sandbox category may be inaccurate. The app provides no diagnosis, treatment recommendations or inferred reaction severity.
