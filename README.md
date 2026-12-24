@@ -35,12 +35,12 @@ Patients often need to recall and communicate allergies and previous reactions. 
 
 | Change | Why and effect |
 | --- | --- |
-| Allergy passport layout and icons | Makes recorded allergens easy to recognize and review |
 | Allergy-specific FHIR retrieval and category filters | Shows the selected patient's allergy records and makes it easier to find allergies by category |
 | Reaction and status cards | Helps patients recall and communicate prior reactions, not simply the allergen name |
 | Explicit missing-data handling | Avoids misleading inference when a field is absent |
 | Two synthetic fixtures and restoration | Makes the demo reproducible after sandbox data resets |
 | Allergy-only encrypted QR sharing and custom viewer | Allows a recipient to review the complete recorded allergy details, including criticality |
+| Allergy passport layout and icons | Makes recorded allergens easy to recognize and review |
 
 The starter app's static GitHub Pages architecture, SMART authorization flow and encrypted SMART Health Link mechanism are retained and adapted.
 
