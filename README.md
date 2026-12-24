@@ -27,8 +27,6 @@ The app uses Patient Standalone Launch with the SMART Health IT R4 sandbox. No m
 | Morgan Bennett (adult) | 7 | 2 | 2 | 3 |
 | Ethan Parker (child) | 4 | 1 | 2 | 1 |
 
-The launch, allergy display and category filters were tested using both synthetic demo patients. QR generation and opening the shared-passport viewer were tested with Morgan Bennett.
-
 ## 2. Purpose and features
 
 Patients often need to recall and communicate allergies and previous reactions. My Allergy Passport helps patients view their own authorized allergy records and share them with healthcare professionals. The adult and child demo accounts are independent. Unlike the starter app's general patient summary, this app focuses specifically on allergies and intolerances.
