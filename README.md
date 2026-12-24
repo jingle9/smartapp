@@ -16,7 +16,7 @@
 The app uses Patient Standalone Launch with the SMART Health IT R4 sandbox. No manual configuration is needed.
 
 1. Open the [live app](https://jingle9.github.io/smartapp/) and click **Sign in**. Wait for the **Patient Login** page.
-2. Choose **Morgan Bennett** (adult), enter any password (the sandbox accepts any password for demo users), and click **Login**.
+2. Choose **Morgan Bennett** (adult), enter any password, and click **Login**.
 3. On the **Authorize App Launch** page, click **Approve**. The app opens Morgan's allergy record with 7 entries.
 4. Select **Medication**, **Food**, or **Environment** to filter the records. Select **All records** to return to the full list.
 5. Click **Create health link**. Scan the QR code or click **Open shared passport** to view the shared allergy record.
