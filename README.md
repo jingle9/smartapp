@@ -26,6 +26,8 @@
 
 No launcher setup is needed; settings are in `launch.html`. GitHub Pages serves the main branch from the repository root with no build step or separate application backend. The Health check page verifies static hosting.
 
+The launch, allergy display and category filters were tested using both synthetic demo patients. QR generation and opening the shared-passport viewer were tested with Morgan Bennett.
+
 ## 2. Purpose and features
 
 Patients often need to recall and communicate allergies and previous reactions. My Allergy Passport helps patients view their own authorized allergy records and share them with healthcare professionals. The adult and child demo accounts are independent. Unlike the starter app's general patient summary, this app focuses specifically on allergies and intolerances.
@@ -198,26 +200,6 @@ The public demo server receives the encrypted file, not the plaintext or key. Th
 - JOSE (4.15.5) — FHIR document encryption for sharing.
 
 Library versions are independent of the FHIR R4 standard version.
-
-## 9. Final acceptance testing
-
-Live GitHub Pages / SMART Sandbox tests performed on December 22, 2026, using the two synthetic patients. The rendered data were cross-checked against the committed synthetic fixtures.
-
-| Test | Result and evidence |
-| --- | --- |
-| Homepage and static hosting | Pass — Sign in, QR sharing description and Health check displayed; health page returned OK |
-| SMART patient list and authorization | Pass — both synthetic names and no unrelated patients appeared in the login list; both authorized successfully |
-| Morgan | Pass — 7 entries (2 medication, 2 food, 3 environment); medication filter showed 2 |
-| Ethan | Pass — 4 entries (1 medication, 2 food, 1 environment); food filter showed 2 |
-| Reaction and status display | Pass — recorded symptoms, severity, dates and confirmation matched the fixtures |
-| Missing data | Pass — Morgan's shrimp severity, house dust mite onset, tree pollen reaction details, and Ethan's grass pollen onset remained explicitly missing |
-| Sign-out and different patient | Pass — returned to homepage, then successfully signed in as the other patient without showing the previous record |
-| QR generation and recipient viewer | Pass — generated QR and opened its corresponding shared-passport link; decrypted all 7 Morgan entries even when sender filtered to medication |
-| Criticality in receiver | Pass — receiver kept recorded criticality, including Unable to assess, independently of reaction severity |
-| Automatic restoration logic | Pass (simulated) — complete fixture no write, missing patient and partial record restored, duplicate ID and failed write stopped authorization |
-| Secret-handling review | Reviewed current main application source and synthetic fixtures for runtime-only credentials and test data; not a full repository-history or professional security audit |
-
-The final live tests used existing sandbox fixtures; no public sandbox records were deliberately deleted. Conditional-create behavior had also been verified against the live sandbox on December 22. Physical phone-camera scanning, forced server reset, production deployment, and independent security conformance have not been tested in this acceptance run. The QR was generated and its corresponding viewer link tested end-to-end.
 
 ## References
 
