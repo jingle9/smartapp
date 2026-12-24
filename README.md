@@ -146,29 +146,6 @@ The checked-in FHIR transaction Bundles are [synthetic-allergy-adult.json](synth
 
 The sandbox may periodically reset. On each sign-in, launch.html checks the two fixtures' stable identifiers, not hard-coded server-assigned IDs. If a fixture is incomplete, it submits its original transaction Bundle to the public R4 sandbox using conditional-create requests (ifNoneExist). Existing matching resources are preserved; the app checks the expected identifiers again before continuing. If the data remain incomplete or ambiguous, sign-in stops and displays an error with a retry option.
 
-```mermaid
-sequenceDiagram
-    participant L as launch.html
-    participant B as Bundled synthetic JSON
-    participant F as Public R4 sandbox
-    loop Each of two demo patients
-        L->>B: loadFixture()
-        B-->>L: Validate tagged transaction Bundle
-        L->>F: inspectFixture() — search stable identifiers
-        F-->>L: Existing identifiers and references
-        alt Data missing
-            L->>F: POST transaction with ifNoneExist
-            F-->>L: Transaction response
-            L->>F: Verify expected identifiers again
-            F-->>L: Completeness and current patient ID
-        else All data present
-            L->>L: Reuse current patient ID; no write
-        end
-    end
-    L->>L: Verify two distinct IDs
-    L->>L: Start SMART authorize() with both IDs
-```
-
 This mechanism is sandbox-specific and does not require a scheduled job or manual setup under normal conditions. Before authorization, only the fixed synthetic fixtures and their identifiers/references are checked; if needed, the validated bundles are written to https://r4.smarthealthit.org/ using HTTP POST with application/fhir+json. The authorized patient-record view remains read-only. Never apply this recovery procedure to real clinical records.
 
 ## 7. SMART Health Link and Kill the Clipboard
