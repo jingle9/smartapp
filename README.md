@@ -138,7 +138,7 @@ sequenceDiagram
 - **Secret protection:** passwords are handled by the sandbox authorization server. The app is a public client without a client secret. Access tokens are stored in the browser session by the client library, not hard-coded. SHL management tokens and encryption keys are generated or obtained at runtime. Do not commit credentials, tokens, keys or generated health links. The recording must not expose access or management tokens; demonstrate QR sharing using fictional records only. Sign out clears the local SMART session.
 - **Limitations:** the app displays the allergy records returned by the sandbox, not a complete health record. Caregiver proxy access is not implemented due to limitations of the SMART Health IT sandbox used for this demonstration. Parents can use the child's demo account but cannot access the child's record from their own account. Production EHR deployment and clinical decision support are outside scope.
 
-![Missing allergy information examples](docs/screenshots/missing-information.webp)
+<a href="docs/screenshots/missing-information.webp"><img src="docs/screenshots/missing-information.webp" alt="Missing allergy information examples" width="440"></a>
 
 *Examples from Morgan's synthetic record: missing shrimp severity, house dust mite reaction date, and tree pollen reaction details.*
 
