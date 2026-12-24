@@ -134,7 +134,7 @@ sequenceDiagram
 - **Missing information:** missing severity and dates show **Not recorded**. A missing reaction shows **No reaction details recorded.** A successful empty search says **No allergy records are available. This does not mean there are no allergies.** A failed request instead shows an error and does not enable sharing of unavailable records.
 - **Clinical accuracy:** the app preserves recorded categories and statuses, separates historical, negative and invalid records, and does not infer diagnoses, treatment recommendations or reaction severity.
 - **Synthetic data:** only fictional test records are used. The authorized clinical view is read-only; the sandbox-specific fixture restoration is explained separately below.
-- **Secret protection:** passwords are handled by the sandbox authorization server. The app is a public client without a client secret. Access tokens are stored in the browser session by the client library, not hard-coded. SHL management tokens and encryption keys are generated or obtained at runtime. Do not commit credentials, tokens, keys or generated health links. The recording must not expose access or management tokens; demonstrate QR sharing using fictional records only. Sign out clears the local SMART session.
+- **Secret protection:** passwords are handled by the sandbox authorization server. The app is a public client without a client secret. Access tokens are held in the browser session by the client library, and SHL management tokens and encryption keys are obtained or generated at runtime. Credentials are not hard-coded in the application. The repository and submitted materials use source code and synthetic data rather than actual OAuth or SHL management credentials. Sign out clears the local SMART session.
 - **Limitations:** the app displays the allergy records returned by the sandbox, not a complete health record. Caregiver proxy access is not implemented due to limitations of the SMART Health IT sandbox used for this demonstration. Parents can use the child's demo account but cannot access the child's record from their own account. Production EHR deployment and clinical decision support are outside scope.
 
 <a href="docs/screenshots/missing-information.webp"><img src="docs/screenshots/missing-information.webp" alt="Missing allergy information examples" width="440"></a>
@@ -164,7 +164,8 @@ sequenceDiagram
     actor R as Recipient
     P->>I: Create health link
     I->>I: allergyBundle() — build FHIR document
-    I->>I: Generate random 32-byte key; JOSE encrypts locally
+    I->>I: Generate random 32-byte key
+    I->>I: Encrypt Bundle locally using JOSE
     I->>H: POST /api/shl
     H-->>I: Link ID and management token
     I->>H: POST encrypted JWE file with management token
