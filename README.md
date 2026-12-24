@@ -156,27 +156,13 @@ Patients can share their allergy records with healthcare professionals instead o
 In `index.html`, `allergyBundle()` builds a FHIR document Bundle with Composition, Patient and AllergyIntolerance entries, excluding entered-in-error records. `createHealthLink()` generates a random 32-byte key, encrypts the document locally with JOSE (JWE A256GCM), uploads the encrypted file to the public demo SHL service and creates a SMART Health Link. `drawQr()` displays a QR code containing the URL of our custom `shared.html` viewer.
 
 ```mermaid
-sequenceDiagram
-    actor P as Patient
-    participant I as index.html
-    participant H as api.vaxx.link
-    participant V as shared.html / shared.js
-    actor R as Recipient
-    P->>I: Create health link
-    I->>I: allergyBundle() — build FHIR document
-    I->>I: Generate random 32-byte key
-    I->>I: Encrypt Bundle locally using JOSE
-    I->>H: POST /api/shl
-    H-->>I: Link ID and management token
-    I->>H: POST encrypted JWE file with management token
-    H-->>I: Upload accepted
-    I->>I: Build SHL payload with URL, key and label
-    I-->>P: QR code containing viewer URL
-    R->>V: Open link / scan QR
-    V->>H: Request manifest and encrypted file
-    H-->>V: Encrypted document
-    V->>V: Decrypt locally with browser Web Crypto
-    V-->>R: Read-only allergy passport, including criticality
+flowchart TD
+    A["Create health link"] --> B["Build allergy-only FHIR Bundle"]
+    B --> C["Generate encryption key and encrypt Bundle"]
+    C --> D["Upload encrypted Bundle to demo server"]
+    D --> E["Create SMART Health Link"]
+    E --> F["Create viewer URL"]
+    F --> G["Generate and display QR code"]
 ```
 
 The public demo server receives the encrypted file, not the plaintext or key. The decryption key is in the viewer URL fragment; anyone holding the full link or QR code can read the snapshot. Signing out does not revoke previously generated links. The snapshot is not automatically updated. A production deployment would need a private hosting and access-control arrangement. This is an allergy-only FHIR document, not a complete or validated IPS; the viewer supports this app's single-file demo links only.
